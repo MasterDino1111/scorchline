@@ -29,6 +29,8 @@ p{margin:0}
 .seg button{min-height:44px;font-weight:600;font-size:15px;color:var(--matt)}
 .seg button[aria-pressed=true]{background:var(--hell);color:#14181a;border-radius:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#befehle .kob{--rk:#e06aa6}#befehle .tit{--rk:#e0a468}
+@media(max-width:759px){#stand.voll{flex-wrap:wrap;gap:0 13px;max-width:calc(100vw - 158px);line-height:27px}#stand.voll>span+span:not([hidden])::before{display:none}}
 </style>
 </head>
 <body>
@@ -227,6 +229,7 @@ p{margin:0}
    <span title="Lithium"><svg viewBox="0 0 24 24"><path d="M2 18l4-7 5-2 4-5 4 6 3 8z" fill="#dfe0d8"/><path d="M6 11l3 7M15 4l-2 14M11 9l2 4 6-3" stroke="#6f7674" stroke-width="1.5" fill="none"/></svg><span id="salz">0</span></span>
    <span id="strom" title="Freie Energie"><svg viewBox="0 0 24 24"><path d="M14 2L5 14h6l-1 8 9-12h-6z" fill="#19a7bd"/></svg><span id="watt">0</span></span>
    <span id="trp" title="Truppen"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="#8f9b93"/><path d="M8 11l4-3 4 3M8 15l4-3 4 3" stroke="#1a1f21" stroke-width="1.8" fill="none"/></svg><span id="tz">0</span></span>
+   <span id="kobS" title="Kobalt" hidden><svg viewBox="0 0 24 24"><path d="M12 2l5 7-3 13H9L6 9z" fill="#c24a86"/><path d="M12 2v20M6 9h11" stroke="#5c1a3c" stroke-width="1.5"/></svg><span id="kob">0</span></span>
    <span id="titS" title="Titan" hidden><svg viewBox="0 0 24 24"><path d="M3 17l5-9h8l5 9z" fill="#c98a4e"/><path d="M8 8l3 9M16 8l-2 9" stroke="#6a4630" stroke-width="1.6"/></svg><span id="tit">0</span></span>
    <span id="uraS" title="Uran" hidden><svg viewBox="0 0 24 24"><path d="M12 3l7 5v8l-7 5-7-5V8z" fill="#dcbc34"/><circle cx="12" cy="12" r="3" fill="#3a3a2a"/></svg><span id="ura">0</span></span>
   </div>
@@ -278,6 +281,7 @@ const U={
  werkstatt:{n:'Mobile Werkstatt',d:'Aufgestellt repariert sie alle Fahrzeuge und Flieger im Umkreis',c:900,t:12,hp:420,sp:60,r:18,arm:'p',see:6,by:'fabrik',tr:3,rep:4.6},
  // nur im Open World (welt:1). ti und ur = zusätzliche Kosten in Titan und Uran
  orbit:{n:'Orbitdrohne',d:'Kreist hoch im Orbit und überträgt ein Bild: Eine dunkle Stelle deiner Wahl bleibt sichtbar',c:800,t:16,hp:100,sp:0,r:10,see:0,by:'hangar'},
+ verteiler:{n:'Verteiler',d:'Holt Kobalt, Titan und Uran aus den Lagern und bringt es dorthin, wo es gebraucht wird',c:600,t:9,hp:380,sp:80,r:16,arm:'p',see:5,by:'fabrik',tr:3.4,welt:1},
  pionier:{n:'Pionierfahrzeug',d:'Errichtet irgendwo auf der Karte einen Aussenposten',c:1800,t:15,hp:380,sp:60,r:17,arm:'p',see:6,by:'fabrik',tr:3,welt:1},
  flamm:{n:'Flammpanzer',d:'Verbrennt Infanterie und Gebäude aus nächster Nähe',c:1100,t:13,hp:640,sp:62,r:18,rng:2.8,dmg:17,cd:.2,arm:'p',vs:{l:1.8,p:.55,b:1.3},see:6,by:'fabrik',need:'radar',st:3,sh:'flamme',tr:3.4,tur:1,ml:29,mz:9,welt:1},
  lenk:{n:'Lenkwaffenträger',d:'Marschflugkörper mit riesiger Reichweite gegen Basen und Türme',c:2400,ti:80,t:26,hp:340,sp:46,r:20,rng:13,min:5,dmg:340,cd:8,spl:1.7,arm:'p',vs:{l:1.2,p:.9,b:1.6},see:6,by:'fabrik',need:'radar',st:4,sh:'lenk',tr:2,ml:8,mz:24,welt:1},
@@ -297,10 +301,14 @@ const B={
  // nur für den Spieler: der Computergegner hat beides nicht im Bauplan
  hangar:{n:'Drohnenbasis',d:'Baut Kampfdrohnen und Orbitdrohnen, repariert Drohnen in der Nähe',c:1200,t:12,w:2,h:2,hp:700,pw:-40,see:6,need:'radar'},
  silo:{n:'Raketensilo',d:'Lädt eine Atomrakete',c:4000,t:35,w:2,h:2,hp:1300,pw:-100,see:5,need:'feuerleit'},
+ kobaltlager:{n:'Kobaltlager',d:'Lagert 500 Kobalt, ein Verteiler ist dabei. Kobalt überlädt Gebäude und steckt in Drohnen, Railguns und Radar-Ausbau',c:700,t:8,w:2,h:2,hp:800,pw:-10,see:5,need:'aufbereitung',welt:1,erz:1},
+ titanlager:{n:'Titanlager',d:'Lagert 500 Titan, ein Verteiler ist dabei. Titan gibt Fahrzeugen Panzerplatten, für Stufe 4 und schwere Waffen',c:900,t:9,w:2,h:2,hp:900,pw:-10,see:5,need:'aufbereitung',welt:1,erz:2},
+ uranlager:{n:'Uranlager',d:'Lagert 500 Uran, ein Verteiler ist dabei. Uran treibt Atomkraftwerk und Atomrakete an, für Stufe 5',c:1200,t:10,w:2,h:2,hp:1000,pw:-15,see:5,need:'aufbereitung',welt:1,erz:3},
+ akw:{n:'Atomkraftwerk',d:'Liefert 500 Energie und verbraucht laufend Uran. Wird es mit Uran zerstört, explodiert es',c:3000,ti:120,t:26,w:3,h:3,hp:1700,pw:0,see:5,need:'radar',welt:1},
  posten:{n:'Aussenposten',d:'Vorgeschobene Basis. Rundherum kannst du bauen',c:1800,t:14,w:2,h:2,hp:1800,pw:40,see:9,welt:1,nb:1}
 };
-const D={...U,...B};
-const BK=Object.keys(B).filter(k=>k!=='zentrale'&&!B[k].nb),UK=['schuetze','raketen','imposter','spaeh','transporter','panzer','abbau','drohne','orbit','haubitze','heli','luft','sturm','werfer','rail','werkstatt','pionier','flamm','lenk','gunship','koloss'];
+const D={...U,...B};U.drohne.ko=25;U.orbit.ko=40;U.rail.ko=60;
+const BK=Object.keys(B).filter(k=>k!=='zentrale'&&!B[k].nb),UK=['schuetze','raketen','imposter','spaeh','transporter','panzer','abbau','drohne','orbit','haubitze','heli','luft','sturm','werfer','rail','werkstatt','verteiler','pionier','flamm','lenk','gunship','koloss'];
 const GRAD=[
  {n:'Rekrut',inc:.75,first:390,gap:125,size:4,kut:2,lazy:.45,plan:['kraftwerk','aufbereitung','kaserne','fabrik','wachturm','kraftwerk','radar','turm']},
  {n:'Veteran',inc:1,first:230,gap:85,size:6,kut:3,lazy:.8,plan:['kraftwerk','aufbereitung','kaserne','fabrik','wachturm','turm','kraftwerk','radar','turm','kraftwerk','aufbereitung','wachturm','feuerleit','kaserne','turm']},
@@ -320,13 +328,16 @@ const STUFE={
  feuerleit:{w:['lädt 40 % schneller','lädt 80 % schneller','lädt 120 % schneller','lädt 160 % schneller']},
  hangar:{w:['neue Drohnen 25 % stärker, Produktion schneller, grösseres Orbitbild','neue Drohnen 50 % stärker, Produktion schneller, grösseres Orbitbild','neue Drohnen 75 % stärker, Produktion schneller, grösseres Orbitbild','neue Drohnen doppelt so stark, grösseres Orbitbild']},
  silo:{w:['lädt 40 % schneller','lädt 80 % schneller','lädt 120 % schneller','lädt 160 % schneller']},
+ kobaltlager:{w:['Platz für 1000','Platz für 1500','Platz für 2000','Platz für 2500']},titanlager:{w:['Platz für 1000','Platz für 1500','Platz für 2000','Platz für 2500']},uranlager:{w:['Platz für 1000','Platz für 1500','Platz für 2000','Platz für 2500']},
+ akw:{w:['625 Energie','750 Energie','875 Energie','1000 Energie']},
  posten:{w:['mehr Panzerung','Wachgeschütz und mehr Panzerung','Bunker','Festung']}
 };
 const lv=b=>b.lv||1,preis=(k,l)=>STUFE[k].c?.[l-2]??round(B[k].c*[.6,1,1.7,2.8][l-2]/50)*50,RAD=[0,10,13,16,20,26],FRAD=[0,6,7,8,9,10];
 // Ausbau über Stufe 3 gibt es nur im Open World, er kostet zusätzlich Titan und Uran
-const maxStufe=()=>S?.welt?5:3,stufenPreis=(k,l)=>{const c=B[k].c||2600;return{c:preis(k,l),ti:l>3?max(30,round(c*(l>4?.09:.055)/10)*10):0,ur:l>4?max(20,round(c*.045/10)*10):0}};
-const kann=(tm,o)=>{const t=S.tm[tm];return t.cash>=o.c&&(t.ti||0)>=(o.ti||0)&&(t.ur||0)>=(o.ur||0)},zahle=(tm,o,f=1)=>{const t=S.tm[tm];t.cash-=o.c*f;if(o.ti)t.ti=(t.ti||0)-o.ti*f;if(o.ur)t.ur=(t.ur||0)-o.ur*f};
-const kostTxt=o=>o.c+(o.ti?' + '+o.ti+' Ti':'')+(o.ur?' + '+o.ur+' U':''),fehlTxt=o=>{const t=S.tm[0];return t.cash<o.c?'Zu wenig Lithium':(t.ti||0)<(o.ti||0)?'Zu wenig Titan':'Zu wenig Uran'};
+const maxStufe=()=>S?.welt?5:3,stufenPreis=(k,l)=>{const c=B[k].c||2600;return{c:preis(k,l),ko:k==='radar'&&S?.welt?20*l:0,ti:l>3?max(30,round(c*(l>4?.09:.055)/10)*10):0,ur:l>4?max(20,round(c*.045/10)*10):0}};
+const erzK=o=>S?.welt?[0,o.ko||0,o.ti||0,o.ur||0]:[0,0,0,0];
+const kann=(tm,o)=>{const t=S.tm[tm];if(S.welt)return t.cash>=o.c;return t.cash>=o.c&&(t.ti||0)>=(o.ti||0)&&(t.ur||0)>=(o.ur||0)},zahle=(tm,o,f=1)=>{const t=S.tm[tm];t.cash-=o.c*f;if(S.welt)return;if(o.ti)t.ti=(t.ti||0)-o.ti*f;if(o.ur)t.ur=(t.ur||0)-o.ur*f};
+const kostTxt=o=>o.c+(S?.welt&&o.ko?' + '+o.ko+' Co':'')+(o.ti?' + '+o.ti+' Ti':'')+(o.ur?' + '+o.ur+' U':''),fehlTxt=o=>{const t=S.tm[0];return t.cash<o.c?'Zu wenig Lithium':(t.ti||0)<(o.ti||0)?'Zu wenig Titan':'Zu wenig Uran'};
 const TM=[{m:'#19a7bd',n:'Sicherungskorps Halden'},{m:'#e2611c',n:'Sarn-Syndikat'}];
 
 /* ---------- Karten: Merkmale gelten für eine Hälfte und werden gespiegelt ---------- */
@@ -434,10 +445,11 @@ function felder(){
  for(const{ti}of gross){const n=FL.length,[x,y]=mitte(ti),set=new Set(ti);let v=0;const w=[];for(const i of ti){fld[i]=n;v+=smax[i];const a=i%N*T,b=(i/N|0)*T;if(!set.has(i-N))w.push([a,b,a+T,b]);if(!set.has(i+N))w.push([a,b+T,a+T,b+T]);if(!set.has(i-1)||i%N===0)w.push([a,b,a,b+T]);if(!set.has(i+1)||i%N===N-1)w.push([a+T,b,a+T,b+T])}FL.push({nr:n,n:S.welt?ERZ[erz[ti[0]]].n+' '+(1+FL.filter(f=>f&&f.e===erz[ti[0]]).length):'Vorkommen '+n,e:erz[ti[0]],ti,x:mid(x),y:mid(y),v,w})}}
 const rest=f=>round(100*f.ti.reduce((a,i)=>a+salt[i],0)/f.v);
 function feldBei(x,y){const a=tl(x),b=tl(y);if(fld[b*N+a])return fld[b*N+a];let f=0,bd=T*1.15;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const m=a+u,n=b+v;if(m<0||n<0||m>=N||n>=N||!fld[n*N+m])continue;const d=hypot(mid(m)-x,mid(n)-y);if(d<bd){bd=d;f=fld[n*N+m]}}return f}
-const werke=()=>S.e.filter(e=>e.k==='aufbereitung'&&e.tm===0&&live(e)),werkName=id=>{const w=werke(),i=w.findIndex(e=>e.id===id);return w.length>1&&i>=0?'Aufbereitung '+(i+1):'Aufbereitung'};
+const werke=()=>S.e.filter(e=>e.k==='aufbereitung'&&e.tm===0&&live(e)),werkName=id=>{const w=werke(),i=w.findIndex(e=>e.id===id),l=I.get(id);if(l&&B[l.k]?.erz)return B[l.k].n;return w.length>1&&i>=0?'Aufbereitung '+(i+1):'Aufbereitung'};
 // Entladeort: der zugewiesene, sonst die nächste fertige Aufbereitung
 function entlade(u){
- if(u.abl){const h=I.get(u.abl);if(!live(h)){u.abl=0;if(u.tm===0)funk('Entladeort verloren, Förderer fährt zur nächsten Aufbereitung')}else if(h.pr>=1)return h}
+ if(S.welt&&!u.tm&&u.ez&&u.load>0)return erzlager(u);
+ if(u.abl){const h=I.get(u.abl);if(!live(h)){u.abl=0;if(u.tm===0)funk('Entladeort verloren, Förderer fährt zur nächsten Aufbereitung')}else if(h.pr>=1&&h.k==='aufbereitung')return h}
  let h=null,bd=1e9;for(const e of S.e)if(e.k==='aufbereitung'&&e.tm===u.tm&&e.pr>=1&&live(e)){const s=hypot(e.x-u.x,e.y-u.y);if(s<bd){bd=s;h=e}}return h}
 function abbauen(u,f,i){u.feld=f;u.mv=0;u.wt=0;u.home=0;if(u.load>=CAP-1)u.ord='ret';else{u.ord='harv';u.hi=i}}
 
@@ -478,7 +490,7 @@ const eigenNah=(e,f)=>S.e.some(o=>o.tm===0&&o.b&&!o.x_&&hypot(o.x-e.x,o.y-e.y)<f
 const tmW=(x,y)=>S.tm.length<4?1:1+floor((atan2(y-N/2,x-N/2)+PI)/(2*PI)*2.9999);
 function feind(k,x,y,gu,la){const f=free(tl(x),tl(y))?[tl(x),tl(y)]:nearFree(tl(x),tl(y),x,y);if(!f)return null;const u=addU(k,la!=null?S.lag[la].tm||1:tmW(tl(x),tl(y)),mid(f[0])+(rnd()-.5)*12,mid(f[1])+(rnd()-.5)*12);u.a=u.oa=u.ta=rnd()*6;if(gu>1){u.gu=gu;u.hp=u.mhp=round(u.mhp*rang(k,gu))}if(la!=null)u.la=la;return u}
 function neuWelt(grad,pos){
- makeMap(99);const w=weltGen(),G=GRAD[grad];S={v:1,welt:1,map:99,grad,t:0,id:1,e:[],shots:[],tides:[],tm:[{...team(0),cash:6000,ti:0,ur:0},team(1),team(2),team(3)],ai:[null,null,null,null],over:0,ziel:0,pos:[...pos],zus:null,lag:[],pat:[],zon:zoneAt(...pos)};
+ makeMap(99);const w=weltGen(),G=GRAD[grad];S={v:1,welt:1,lg1:1,map:99,grad,t:0,id:1,e:[],shots:[],tides:[],tm:[{...team(0),cash:6000,ti:0,ur:0},team(1),team(2),team(3)],ai:[null,null,null,null],over:0,ziel:0,pos:[...pos],zus:null,lag:[],pat:[],zon:zoneAt(...pos)};
  occ.fill(0);expl.fill(0);vis.fill(0);fogA.fill(1);I=new Map();sel=[];fx=[];mode=null;ghost=null;spaete.length=0;herde=[];
  // Fehlt Lithium in der Nähe, liegt eines bereit
  if(!w.felder.some(f=>f.e===0&&hypot(f.x-pos[0],f.y-pos[1])<14)){let b=null,bs=-1e9;for(let i=0;i<160;i++){const a=i*.61,q=8+i%5,x=round(pos[0]+cos(a)*q),y=round(pos[1]+sin(a)*q);if(x<5||y<5||x>N-6||y>N-6)continue;let n=0;for(let v=-3;v<4;v++)for(let u=-3;u<4;u++){const j=(y+v)*N+x+u;n+=block[j]||smax[j]?-3:1}if(n>bs){bs=n;b=[x,y,3]}}if(b){S.zus=b;erzfeld(smax,erz,block,N,...b,0,1)}}
@@ -508,10 +520,10 @@ function weltAi(){
   if(z&&S.t>c.next){if(d<L.weit*T){const n=max(2,round(L.trupp*clamp(.4+S.t/1500,.4,1.15))),g=da.filter(u=>armed(u)&&!u.tg).slice(0,n);if(g.length>=n*.6){for(const u of g)u.zug=1;order(g,'amove',z.x,z.y);c.next=S.t+L.gap*(.8+.5*rnd())/G.inc}else c.next=S.t+15}else c.next=S.t+25}
   if(c.z>2&&z&&d<44*T){const f=S.e.some(e=>e.la===i&&e.k==='feuerleit'&&!e.x_);if(f&&(c.tide+=G.inc/190)>=1&&S.t>G.first){c.tide=0;sperr(c.tm||1,z.x,z.y)}}});
  S.pat.forEach((p,i)=>{const A=pa[i];if(!A.length||rnd()>.08||A.some(u=>u.ord!=='idle'||u.tg))return;const w=wegpunkt(p.z,A[0].x,A[0].y);if(w)order(A,'amove',...w)});
- let z=S.zon;for(const e of S.e)if(e.tm===0&&e.u&&!e.x_)z=max(z,zoneAt(e.x/T,e.y/T));if(z>S.zon){S.zon=z;funk('Zone '+(z+1)+' erreicht, Gegner '+ZN[z],1);ton('alarm')}}
+ uranJagd();let z=S.zon;for(const e of S.e)if(e.tm===0&&e.u&&!e.x_)z=max(z,zoneAt(e.x/T,e.y/T));if(z>S.zon){S.zon=z;funk('Zone '+(z+1)+' erreicht, Gegner '+ZN[z],1);ton('alarm')}}
 const lagerRest=()=>S.lag.filter(c=>!c.tot).length;
 function weltTod(e,f){
- if(e.tm&&e.k==='zentrale'&&e.la!=null){const c=S.lag[e.la];if(f&&f.tm){c.tot=1;const r=lagerRest();if(has(0,'radar'))funk(FN[f.tm]+' hat ein Lager von '+FN[e.tm]+' zerstört'+(r?', noch '+r:''));if(!r&&!S.over){S.over=1;S.end=S.t}return}const n=2000*(c.z+1),ti=c.z*50,ur=c.z>2?(c.z-2)*50:0,t=S.tm[0];c.tot=1;t.cash+=n;t.ti+=ti;t.ur+=ur;const r=lagerRest();funk('Feindlager zerstört. Beute: '+n+' Lithium'+(ti?', '+ti+' Titan':'')+(ur?', '+ur+' Uran':''));if(r)funk('Noch '+r+' Feindlager');else if(!S.over){S.over=1;S.end=S.t}}
+ if(e.tm&&e.k==='zentrale'&&e.la!=null){const c=S.lag[e.la];if(f&&f.tm){c.tot=1;const r=lagerRest();if(has(0,'radar'))funk(FN[f.tm]+' hat ein Lager von '+FN[e.tm]+' zerstört'+(r?', noch '+r:''));if(!r&&!S.over){S.over=1;S.end=S.t}return}const n=2000*(c.z+1),ti=c.z*50,ur=c.z>2?(c.z-2)*50:0,t=S.tm[0];c.tot=1;t.cash+=n;const ko=20*(c.z+1);insHq([0,ko,ti,ur]);const r=lagerRest();funk('Feindlager zerstört. Beute: '+n+' Lithium, '+ko+' Kobalt'+(ti?', '+ti+' Titan':'')+(ur?', '+ur+' Uran':''));if(r)funk('Noch '+r+' Feindlager');else if(!S.over){S.over=1;S.end=S.t}}
  else if(e.tm===0&&(e.k==='zentrale'||e.k==='posten')&&!S.over&&!S.e.some(o=>o!==e&&!o.x_&&o.tm===0&&(o.k==='zentrale'||o.k==='posten'&&o.pr>=1))){S.over=-1;S.end=S.t}}
 /* Weltkarte: Startpunkt frei wählbar */
 let weltGut=null,wpos=null,wlag={},lz_i=-1,lz_p=null;try{wpos=JSON.parse(localStorage.getItem('trockenmeer-weltpos'));wlag=JSON.parse(localStorage.getItem('trockenmeer-lager'))||{}}catch{}
@@ -545,8 +557,8 @@ function weltMal(){
  c.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();const g=gutWelt(),[x,y]=weltPos();for(let k=1;k<WN;k++){const a=x+d[0]*k,b=y+d[1]*k;if(a<0||b<0||a>=WN||b>=WN)break;if(g[b*WN+a]&&weltOk(a,b,-1)){wpos=[a,b];weltMal();break}}})}
 const armee=()=>S.e.reduce((n,e)=>n+(e.tm===0?(e.u&&armed(e)?1:0)+(e.bs?.length||0):0),0);
 const ZIELW=[['Baue ein Kraftwerk für die Energie',()=>has(0,'kraftwerk')],['Baue eine Aufbereitung, damit deine Förderer abliefern können',()=>has(0,'aufbereitung')],['Baue eine Kaserne und bilde Infanterie aus',()=>has(0,'kaserne')],['Baue ein Panzerwerk',()=>has(0,'fabrik')],['Stelle 10 Kampfeinheiten auf',()=>armee()>=10],
- ['Zerstöre ein Feindlager, es bringt Beute',()=>S.lag.some(c=>c.tot)],['Fördere Kobalt, es bringt fast doppelt so viel wie Lithium',()=>!!S.erz?.[1]],['Baue ein Pionierfahrzeug und errichte einen Aussenposten',()=>has(0,'posten')],['Fördere Titan, du brauchst es für Stufe 4',()=>S.tm[0].ti>0||!!S.erz?.[2]],['Baue ein Gebäude auf Stufe 4 aus',()=>S.e.some(e=>e.b&&!e.tm&&lv(e)>3)],
- ['Fördere Uran ganz aussen, du brauchst es für Stufe 5',()=>S.tm[0].ur>0||!!S.erz?.[3]],['Baue einen Landkreuzer',()=>count(0,'koloss')>0],[()=>'Zerstöre alle Feindlager, noch '+lagerRest(),()=>false]];
+ ['Zerstöre ein Feindlager, es bringt Beute',()=>S.lag.some(c=>c.tot)],['Baue ein Kobaltlager und fördere Kobalt',()=>!!S.erz?.[1]],['Überlade ein Gebäude mit Kobalt, der Verteiler bringt es hin',()=>!!S.uebt],['Baue ein Pionierfahrzeug und errichte einen Aussenposten',()=>has(0,'posten')],['Baue ein Titanlager und fördere Titan',()=>!!S.erz?.[2]],['Gib einem Fahrzeug Panzerplatten aus Titan',()=>!!S.plat],['Baue ein Gebäude auf Stufe 4 aus',()=>S.e.some(e=>e.b&&!e.tm&&lv(e)>3)],
+ ['Baue ein Uranlager und fördere Uran ganz aussen',()=>!!S.erz?.[3]],['Baue ein Atomkraftwerk und halte es mit Uran am Laufen',()=>S.e.some(e=>e.k==='akw'&&!e.tm&&e.vor?.[3]>0)],['Baue einen Landkreuzer',()=>count(0,'koloss')>0],[()=>'Zerstöre alle Feindlager, noch '+lagerRest(),()=>false]];
 
 const aiNew=grad=>({grad,n:1,next:GRAD[grad].first,size:GRAD[grad].size,al:null});
 function addU(k,tm,x,y){
@@ -559,7 +571,7 @@ function addB(k,tm,tx,ty,done){
 function regrid(){gridN++;if(S)for(const u of S.e)if(u.u&&u.mv&&!U[u.k].fly)u.need=1}
 const has=(tm,k)=>S.e.some(e=>e.b&&e.tm===tm&&e.k===k&&e.pr>=1&&live(e)),count=(tm,k)=>{let n=0;for(const e of S.e)if(e.tm===tm&&e.k===k&&live(e))n++;return n};
 const armed=e=>!!D[e.k].dmg||!!(e.b&&e.bs?.length),low=tm=>!(S.welt&&tm)&&S.tm[tm].use>S.tm[tm].pw;
-function powers(){for(const t of S.tm){t.pw=t.use=0}for(const e of S.e)if(e.b&&e.pr>=1&&live(e)){const p=B[e.k].pw;if(p>0)S.tm[e.tm].pw+=e.k==='kraftwerk'?p*(1+.5*(lv(e)-1)):p;else S.tm[e.tm].use-=p}}
+function powers(){for(const t of S.tm){t.pw=t.use=0}for(const e of S.e)if(e.b&&e.pr>=1&&live(e)){let p=e.k==='akw'?e.vor?.[3]>0?500*(1+.25*(lv(e)-1)):0:B[e.k].pw;if(e.k==='kraftwerk'&&e.ko>S.t)p*=1.5;if(p>0)S.tm[e.tm].pw+=e.k==='kraftwerk'?p*(1+.5*(lv(e)-1)):p;else S.tm[e.tm].use-=p}}
 const edist=(x,y,e)=>e.b?hypot(max(abs(x-e.x)-e.w*T/2,0),max(abs(y-e.y)-e.h*T/2,0)):max(0,hypot(x-e.x,y-e.y)-U[e.k].r);
 const seen=e=>!fremd(e.tm,0)||(e.b?e.sn:vis[tl(e.y)*N+tl(e.x)]);
 
@@ -610,7 +622,7 @@ function crowd(){
  for(const u of S.e)if(u.u){const i=tl(u.y)*N+tl(u.x);if(!bk[i].length)used.push(i);bk[i].push(u)}
  for(const u of S.e){if(!u.u)continue;const d=U[u.k],cx=tl(u.x),cy=tl(u.y);
   for(let y=max(0,cy-1);y<=min(N-1,cy+1);y++)for(let x=max(0,cx-1);x<=min(N-1,cx+1);x++)for(const o of bk[y*N+x]){
-   if(o.id<=u.id||!!U[o.k].fly!==!!d.fly||u.ho<.5||o.ho<.5||u.k==='abbau'&&o.k==='abbau')continue;
+   if(o.id<=u.id||!!U[o.k].fly!==!!d.fly||u.ho<.5||o.ho<.5||(u.k==='abbau'||u.k==='verteiler')&&(o.k==='abbau'||o.k==='verteiler'))continue;
    let ax=o.x-u.x,ay=o.y-u.y,m=hypot(ax,ay);const r=(d.r+U[o.k].r)*.92;if(m>=r)continue;if(m<.1){ax=rnd()-.5;ay=rnd()-.5;m=hypot(ax,ay)||1}
    const p=(r-m)*.35,mu=d.r**2,mo=U[o.k].r**2,q=mo/(mu+mo);u.x-=ax/m*p*q;u.y-=ay/m*p*q;o.x+=ax/m*p*(1-q);o.y+=ay/m*p*(1-q)}
   if(!d.fly){const r=min(d.r*.75,14);
@@ -686,7 +698,7 @@ function hurt(e,dm,vs,fr){if(GAST)return;if(e.k==='heli'&&e.gu>2){dm*=.65;if(!(S
  if(e.hp<=0)kill(e,f)}
 function kill(e,f){
  ev('k',e.id);e.x_=1;I.delete(e.id);S.tm[e.tm].lost++;S.tm[f?f.tm:e.tm?0:1].kill++;
- if(e.b){for(let y=0;y<e.h;y++)for(let x=0;x<e.w;x++)occ[(e.ty+y)*N+e.tx+x]=0;regrid();boom(e.x,e.y,e.w>1?e.w*21:30);for(let i=0;i<e.w*2;i++)spaet(.12+rnd()*.7,()=>boom(e.x+(rnd()-.5)*e.w*T,e.y+(rnd()-.5)*e.h*T,14+rnd()*16));ton('einsturz',e.x,e.y);ruine(e);for(let i=0;i<=e.w;i++)herd(e.x+(rnd()-.5)*e.w*T*.7,e.y+(rnd()-.5)*e.h*T*.6,13+rnd()*9,16+rnd()*14);if(e.tm===0)funk(B[e.k].n+' zerstört',1);powers();if(e.bs?.length)aus(e,.6)}
+ if(e.b){for(let y=0;y<e.h;y++)for(let x=0;x<e.w;x++)occ[(e.ty+y)*N+e.tx+x]=0;regrid();boom(e.x,e.y,e.w>1?e.w*21:30);for(let i=0;i<e.w*2;i++)spaet(.12+rnd()*.7,()=>boom(e.x+(rnd()-.5)*e.w*T,e.y+(rnd()-.5)*e.h*T,14+rnd()*16));ton('einsturz',e.x,e.y);ruine(e);for(let i=0;i<=e.w;i++)herd(e.x+(rnd()-.5)*e.w*T*.7,e.y+(rnd()-.5)*e.h*T*.6,13+rnd()*9,16+rnd()*14);if(e.tm===0)funk(B[e.k].n+' zerstört',1);if(e.k==='akw'&&e.vor?.[3]>0){(S.nk??=[]).push({x:e.x,y:e.y,t:NT-H/2,sx:e.x,sy:e.y,tm:e.tm,sk:.6});funk('Das Atomkraftwerk explodiert',1);ton('sirene')}powers();if(e.bs?.length)aus(e,.6)}
  else if(U[e.k].inf){for(let i=0;i<2;i++)rauch(e.x+(rnd()-.5)*18,e.y+(rnd()-.5)*12,.8,7,2)}else{boom(e.x,e.y-hoch(e),U[e.k].r*1.35);if(U[e.k].fly){if(e.k!=='drohne')spaet(.35,()=>{boom(e.x+8,e.y+4,15);brandwrack(e);herd(e.x,e.y+4,11,14)})}else{brandwrack(e);herd(e.x,e.y+3,U[e.k].r*.72,16+rnd()*10);for(let i=0,n=e.k==='koloss'?7:rnd()<.5?2:0;i<n;i++)spaet(.5+rnd()*2.6,()=>{if(near(e.x,e.y)){funken(e.x,e.y-4,14,6);rauch(e.x,e.y-8,1.6,9,1);fx.push({k:'licht',x:e.x,y:e.y,l:.1,m:.1,r:60})}ton('bumm',e.x,e.y,.3,1.5)})}if(e.bs?.length){if(oben(e)){S.tm[e.tm].lost+=e.bs.length;if(!e.tm)funk('Lufttransporter abgeschossen, '+(e.bs.length>1?e.bs.length+' Trupps':'ein Trupp')+' verloren',1)}else aus(e,.5)}}
  if(e.k==='zentrale'||S.welt)hqWeg(e,f)}
 const gegnerRest=()=>S.e.filter(e=>fremd(e.tm,0)&&e.k==='zentrale'&&!e.x_).length;
@@ -696,7 +708,7 @@ function wegfeld(q,key){if(wf.k!==gridN||wf.S!==S){wf.k=gridN;wf.S=S;wf.m.clear(
 const umher=b=>{const q=[];for(let y=b.ty-1;y<=b.ty+b.h;y++)for(let x=b.tx-1;x<=b.tx+b.w;x++)if(free(x,y))q.push(y*N+x);return q};
 function findSalt(u){
  const h=entlade(u)||(([x,y])=>({x:mid(x),y:mid(y)}))(S.start?.[u.tm]||(!u.tm&&S.pos||BASE[u.tm]||BASE[1]));let b=-1,bs=1e9;const t=new Set;for(const o of S.e)if(o.k==='abbau'&&o!==u&&o.hi>=0)t.add(o.hi);
- const wd=!S.welt&&h.b?wegfeld(umher(h),h.id):null;for(let i=0;i<N*N;i++)if(salt[i]>12&&(!u.feld||fld[i]===u.feld)&&(!wd||wd[i]<65535)){if(S.welt&&!u.feld&&(!expl[i]||u.load>0&&erz[i]!==(u.ez||0)))continue;const x=mid(i%N),y=mid(i/N|0),s=hypot(x-u.x,y-u.y)*(wd?.6:1)+(wd?wd[i]*T*.85:hypot(x-h.x,y-h.y)*.8)+(t.has(i)?160:0);if(s<bs&&free(i%N,i/N|0)){bs=s;b=i}}return b}
+ const fr_=S.welt&&!u.tm&&!u.feld?[1,1,2,3].map((e,i)=>i?lagerDa(i):1):null,wd=!S.welt&&h.b?wegfeld(umher(h),h.id):null;for(let i=0;i<N*N;i++)if(salt[i]>12&&(!u.feld||fld[i]===u.feld)&&(!wd||wd[i]<65535)){if(fr_&&!fr_[erz[i]])continue;if(S.welt&&!u.feld&&(!expl[i]||u.load>0&&erz[i]!==(u.ez||0)))continue;const x=mid(i%N),y=mid(i/N|0),s=hypot(x-u.x,y-u.y)*(wd?.6:1)+(wd?wd[i]*T*.85:hypot(x-h.x,y-h.y)*.8)+(t.has(i)?160:0);if(s<bs&&free(i%N,i/N|0)){bs=s;b=i}}return b}
 function harvest(u){
  u.wt=max(0,(u.wt||0)-H);
  if(u.ord==='harv'){
@@ -706,9 +718,9 @@ function harvest(u){
   if(hypot(x-u.x,y-u.y)<24){u.mv=0;const g=min(46*H,salt[u.hi],CAP-u.load);salt[u.hi]-=g;u.load+=g;u.wk=S.t;if(rnd()<.12&&near(u.x,u.y)){const x=u.x+cos(u.a)*27,y=u.y+sin(u.a)*27;fx.push({k:'fl',x,y,vx:(rnd()-.5)*50,vy:-30-rnd()*30,g:140,l:.5,m:.5,r:1.6,c:ERZ[u.ez||0].f});rauch(x,y,.6,8,2)}}
   else if(!u.mv&&u.wt<=0){goTo(u,x,y);u.wt=.7}
  }else if(u.ord==='ret'){
-  let h=I.get(u.home);if(!live(h)||h.pr<1){h=entlade(u);u.home=h?h.id:0}
-  if(!h)return;const ds=edist(u.x,u.y,h);
-  if(ds<30||!u.mv&&ds<75){u.mv=0;if(!u.en){u.en=1;if(u.tm===0)ton('geld',h.x,h.y)}if(rnd()<.2&&near(h.x,h.y))rauch(u.x+(rnd()-.5)*16,u.y-10,1.1,8,2);const g=min(170*H,u.load);u.load-=g;const E=ERZ[u.ez||0],m=g*E.g*(1+.15*(lv(h)-1))*(S.ai[u.tm]?GRAD[S.ai[u.tm].grad].inc:1);if(E.lager){const t=S.tm[u.tm];t[E.lager]=(t[E.lager]||0)+g*(E.lager==='ti'?.25:.15)*(1+.15*(lv(h)-1))}if(S.welt)(S.erz??=[])[u.ez||0]=1;S.tm[u.tm].cash+=m;S.tm[u.tm].got+=m;h.wk=S.t;
+  let h=I.get(u.home);if(!live(h)||h.pr<1||S.welt&&!u.tm&&u.load>0&&!nimmtAn(h,u)){h=entlade(u);u.home=h?h.id:0}
+  if(!h){erzWarnung(u);return}const ds=edist(u.x,u.y,h);
+  if(ds<30||!u.mv&&ds<75){u.mv=0;if(!u.en){u.en=1;if(u.tm===0)ton('geld',h.x,h.y)}if(rnd()<.2&&near(h.x,h.y))rauch(u.x+(rnd()-.5)*16,u.y-10,1.1,8,2);const g=min(170*H,u.load);u.load-=g;if(S.welt&&!u.tm&&u.ez)erzRein(h,u.ez,g);else{const E=ERZ[u.ez||0],m=g*E.g*(1+.15*(lv(h)-1))*(S.ai[u.tm]?GRAD[S.ai[u.tm].grad].inc:1)*(h.ko>S.t?1.5:1);if(E.lager){const t=S.tm[u.tm];t[E.lager]=(t[E.lager]||0)+g*(E.lager==='ti'?.25:.15)*(1+.15*(lv(h)-1))}if(S.welt)(S.erz??=[])[u.ez||0]=1;S.tm[u.tm].cash+=m;S.tm[u.tm].got+=m;h.wk=S.t}
    if(u.load<=0){u.ord='harv';u.home=0;u.en=0}}
   else if(!u.mv&&u.wt<=0){goTo(u,h.x,h.y+h.h*T/2+18);u.wt=.7}
  }else if(u.ord==='move'&&!u.mv)u.ord='idle'}
@@ -746,6 +758,7 @@ function unit(u){
  const d=U[u.k];u.ox=u.x;u.oy=u.y;u.oa=u.a;u.cd-=H;pflege(u);if(u.ord==='ein'){einsteigt(u,d);return}if(u.k==='imposter'){imposter(u,d);return}if(u.k==='luft'){flugT(u,d);return}
  // Feuer eingestellt: fährt auf Befehl, sucht sich aber keine Ziele
  if(u.hf&&(u.ord==='idle'||u.ord==='move')){u.tg=0;u.ch=0;if(d.tur)u.ta+=clamp(angd(u.a,u.ta),-3*H,3*H);if(u.ord==='move'&&!u.mv){u.ord='idle';halt(u)}move(u,d);if(!d.tur&&u.mv)u.ta=u.a;return}
+ if(u.k==='verteiler'){verteiler(u,d);return}
  if(u.k==='werkstatt'){werkstatt(u,d);return}
  if(!d.dmg){if(u.k==='abbau')harvest(u);else if(u.ord==='move'&&!u.mv)u.ord='idle';move(u,d);return}
  let t=I.get(u.tg);if(t&&(t.x_||!canHit(d,t)))t=null;
@@ -773,20 +786,22 @@ function nebenFeuer(u,b,q){const x=u.x+cos(u.a)*31-sin(u.a)*16*q,y=u.y+sin(u.a)*
 function chase(u,t){u.cw=(u.cw||0)-H;if(!u.mv||u.cw<=0&&hypot(u.gx-t.x,u.gy-t.y)>T){if(u.cw<=0||!u.mv){const m=u.mv;if(!m&&u.cw>0)return;goTo(u,t.x,t.y);u.cw=.6}}}
 const fertigStaub=b=>{BAUK.delete(b.id);if(near(b.x,b.y))for(let i=0;i<b.w*5;i++){const a=rnd()*6.28;rauch(b.x+cos(a)*b.w*T*.5,b.y+sin(a)*b.h*T*.46,1+rnd()*.7,7+rnd()*5,2,cos(a)*22,sin(a)*14)}};
 function build(b){
- const d=B[b.k],tm=S.tm[b.tm],f=low(b.tm)?.4:1;b.cd-=H;
- if(b.pr<1){const g=H/d.t*f;b.pr=min(1,b.pr+g);b.hp=min(b.mhp,b.hp+b.mhp*.85*g);
+ const d=B[b.k],tm=S.tm[b.tm],uf=b.ko>S.t?2:1,f=(low(b.tm)?.4:1)*uf;b.cd-=H*uf;
+ if(b.pr<1){if(!mat(b,b,'bok',d))return;const g=H/d.t*f;b.pr=min(1,b.pr+g);b.hp=min(b.mhp,b.hp+b.mhp*.85*g);
   if(b.pr>=1){fertigStaub(b);powers();if(b.k==='aufbereitung'){const f=nearFree(b.tx+1,b.ty+b.h,b.x,b.y+100);if(f){const u=addU('abbau',b.tm,mid(f[0]),mid(f[1]));u.a=PI/2}}
+   else if(d.erz&&!b.tm){const f=nearFree(b.tx+1,b.ty+b.h,b.x,b.y+100);if(f){const u=addU('verteiler',0,mid(f[0]),mid(f[1]));u.a=u.oa=u.ta=PI/2}}
    if(b.tm===0){funk(d.n+' einsatzbereit');ton('fertig')}}return}
  if(b.rep){if(b.hp>=b.mhp)b.rep=0;else{const c=d.c?d.c*.35/d.hp:.35,h=min(28*H,b.mhp-b.hp);if(tm.cash>=h*c){tm.cash-=h*c;b.hp+=h}}}
- if(b.up!=null){b.up+=H/((STUFE[b.k].t||d.t)*(lv(b)===1?1.1:1.6))*f;if(b.up>=1){fertigStaub(b);b.up=null;b.lv=lv(b)+1;const o=b.mhp;b.mhp=round(d.hp*(1+.35*(b.lv-1)));b.hp=min(b.mhp,b.hp+b.mhp-o);powers();if(b.tm===0){funk(d.n+' auf Stufe '+b.lv+' ausgebaut');for(const k of UK)if(U[k].by===b.k&&U[k].st===b.lv)funk(U[k].n+' freigeschaltet');ton('fertig');cmds()}}}
+ if(S.welt&&!b.tm)erzTick(b);
+ if(b.up!=null&&mat(b,b,'uok',stufenPreis(b.k,lv(b)+1))){b.up+=H/((STUFE[b.k].t||d.t)*(lv(b)===1?1.1:1.6))*f;if(b.up>=1){fertigStaub(b);b.up=null;b.uok=0;b.lv=lv(b)+1;const o=b.mhp;b.mhp=round(d.hp*(1+.35*(b.lv-1)));b.hp=min(b.mhp,b.hp+b.mhp-o);powers();if(b.tm===0){funk(d.n+' auf Stufe '+b.lv+' ausgebaut');for(const k of UK)if(U[k].by===b.k&&U[k].st===b.lv)funk(U[k].n+' freigeschaltet');ton('fertig');cmds()}}}
  if(b.bs?.length&&!b.hf)besatzung(b);
- if(b.q.length){const q=b.q[0],u=U[q.k];q.p+=H/u.t*f*(1+(b.k==='kaserne'?.4:.35)*(lv(b)-1));b.wk=S.t;if(q.p>=1&&q.k==='orbit'){b.q.shift();if(b.tm&&VT[b.tm])alsTeam(b.tm,()=>orbNeu(b),post(b.tm));else if(!b.tm)orbNeu(b)}else if(q.p>=1){
+ if(b.q.length&&mat(b,b.q[0],'ok',U[b.q[0].k])){const q=b.q[0],u=U[q.k];q.p+=H/u.t*f*(1+(b.k==='kaserne'?.4:.35)*(lv(b)-1));b.wk=S.t;if(q.p>=1&&q.k==='orbit'){b.q.shift();if(b.tm&&VT[b.tm])alsTeam(b.tm,()=>orbNeu(b),post(b.tm));else if(!b.tm)orbNeu(b)}else if(q.p>=1){
    const s=nearFree(b.tx+floor(b.w/2),b.ty+b.h,b.x,b.y+400);if(s){b.q.shift();const n=addU(q.k,b.tm,mid(s[0])+(rnd()-.5)*8,mid(s[1]));n.a=n.ta=n.oa=PI/2;const g_=b.k==='kaserne'?lv(b)-2:lv(b);if(g_>1){n.gu=g_;n.hp=n.mhp=round(n.mhp*rang(n.k,g_))}
     if(b.tm===0){ton('fertig',n.x,n.y)}
     if(q.k!=='abbau'){const r=b.ra||[b.x+(rnd()-.5)*80,b.y+b.h*T/2+T*2+rnd()*30];n.ord='move';goTo(n,r[0],r[1])}}}}
- if(b.hf)b.tg=0;if(d.dmg&&f===1&&!b.hf){let t=I.get(b.tg);if(!live(t)||edist(b.x,b.y,t)>rw(b)*T)t=null;if(!t&&(b.id+floor(S.t/H))%8===0){t=find(b,rw(b));b.tg=t?t.id:0}if(t)fight(b,t);else b.ta+=H*.25}
- if(b.k==='feuerleit'&&f===1){const o=tm.tide;tm.tide=min(1,tm.tide+H/150*(1+.4*(lv(b)-1)));if(o<1&&tm.tide>=1&&b.tm===0){funk('Sperrfeuer ist bereit');ton('fertig')}}
- if(b.k==='silo'&&f===1){const o=tm.atom||0;tm.atom=min(1,o+H/240*(1+.4*(lv(b)-1)));if(o<1&&tm.atom>=1&&b.tm===0){funk('Atomrakete ist startbereit',1);ton('alarm')}}}
+ if(b.hf)b.tg=0;if(d.dmg&&!low(b.tm)&&!b.hf){let t=I.get(b.tg);if(!live(t)||edist(b.x,b.y,t)>rw(b)*T)t=null;if(!t&&(b.id+floor(S.t/H))%8===0){t=find(b,rw(b));b.tg=t?t.id:0}if(t)fight(b,t);else b.ta+=H*.25}
+ if(b.k==='feuerleit'&&!low(b.tm)){const o=tm.tide;tm.tide=min(1,tm.tide+uf*H/150*(1+.4*(lv(b)-1)));if(o<1&&tm.tide>=1&&b.tm===0){funk('Sperrfeuer ist bereit');ton('fertig')}}
+ if(b.k==='silo'&&!low(b.tm)&&((tm.atom||0)>=1||mat(b,b,'gel',{ur:80}))){const o=tm.atom||0;tm.atom=min(1,o+uf*H/240*(1+.4*(lv(b)-1)));if(o<1&&tm.atom>=1&&b.tm===0){funk('Atomrakete ist startbereit',1);ton('alarm')}}}
 function shots(){
  for(const s of S.shots){const g=I.get(s.g);if(g&&!s.spl){s.tx=g.x;s.ty=g.y}s.p+=H/s.du;const sp_=max(0,s.p);s.x=s.sx+(s.tx-s.sx)*sp_;s.y=s.sy+(s.ty-s.sy)*sp_;
   if((s.w==='rakete'||s.w==='salve'&&s.p>0)&&near(s.x,s.y)&&rnd()<.75)rauch(s.x,s.y,.6,3.6,0,0,-3);
@@ -804,13 +819,13 @@ function tides(){
  S.tides=S.tides.filter(w=>w.t<6)}
 /* Atomrakete: Start, Flug, Einschlag nach NT Sekunden, danach verstrahlter Boden. Trifft Freund und Feind */
 const NR=6.4,NT=7,NACH=70;
-function atom(tm,x,y){const h=S.e.find(e=>e.k==='silo'&&e.tm===tm&&e.pr>=1);if(!h)return;ev('a',tm,round(x),round(y));S.tm[tm].atom=0;(S.nk??=[]).push({x,y,t:0,sx:h.x,sy:h.y-14,tm});h.st_=S.t;ton('sirene');ton('start');funk('Atomrakete gestartet, Einschlag in '+NT+' Sekunden',1)}
+function atom(tm,x,y){const h=S.e.find(e=>e.k==='silo'&&e.tm===tm&&e.pr>=1);if(!h)return;ev('a',tm,round(x),round(y));S.tm[tm].atom=0;for(const e of S.e)if(e.k==='silo'&&e.tm===tm)e.gel=0;(S.nk??=[]).push({x,y,t:0,sx:h.x,sy:h.y-14,tm});h.st_=S.t;ton('sirene');ton('start');funk('Atomrakete gestartet, Einschlag in '+NT+' Sekunden',1)}
 function atome(){
  if(!S.nk?.length)return;for(const w of S.nk){const o=w.t;w.t+=H;
   if(o<NT-3*tempo&&w.t>=NT-3*tempo)atomTon('anflug',w,.75);
-  if(o<NT&&w.t>=NT){for(const e of[...S.e]){if(e.x_)continue;const q=edist(w.x,w.y,e)/(NR*T);if(q<1)hurt(e,e.b?450+2500*(1-q):380+1700*(1-q),{},0)}
-   for(let i=0;i<9;i++){const a=rnd()*7,q=Math.sqrt(rnd())*NR*T*.8;brand(w.x+cos(a)*q,w.y+sin(a)*q,40+rnd()*50)}brand(w.x,w.y,150);for(let i=0;i<11;i++){const a=rnd()*7,q=Math.sqrt(rnd())*NR*T*.85;herd(w.x+cos(a)*q,w.y+sin(a)*q*.9,8+rnd()*9,12+rnd()*18)}atomKnall(w)}
-  if(w.t>NT+1&&w.t<NT+22&&floor(o*2)!==floor(w.t*2))for(const e of S.e)if(e.u&&!e.x_&&!oben(e)&&hypot(e.x-w.x,e.y-w.y)<NR*T*.62)hurt(e,U[e.k].inf?7:4,{},0)}
+  if(o<NT&&w.t>=NT){for(const e of[...S.e]){if(e.x_)continue;const q=edist(w.x,w.y,e)/(NR*T*(w.sk||1));if(q<1)hurt(e,e.b?450+2500*(1-q):380+1700*(1-q),{},0)}
+   for(let i=0;i<9;i++){const a=rnd()*7,q=Math.sqrt(rnd())*NR*T*.8*(w.sk||1);brand(w.x+cos(a)*q,w.y+sin(a)*q,40+rnd()*50)}brand(w.x,w.y,150);for(let i=0;i<11;i++){const a=rnd()*7,q=Math.sqrt(rnd())*NR*T*.85*(w.sk||1);herd(w.x+cos(a)*q,w.y+sin(a)*q*.9,8+rnd()*9,12+rnd()*18)}atomKnall(w)}
+  if(w.t>NT+1&&w.t<NT+22&&floor(o*2)!==floor(w.t*2))for(const e of S.e)if(e.u&&!e.x_&&!oben(e)&&hypot(e.x-w.x,e.y-w.y)<NR*T*.62*(w.sk||1))hurt(e,U[e.k].inf?7:4,{},0)}
  S.nk=S.nk.filter(w=>w.t<NT+NACH)}
 /* Orbitdrohnen, nur für dich: S.orb = [{n Nummer, st Aufstieg in Sekunden, x y Blickpunkt, tx ty Ziel, z zugewiesen, b Bildaufbau 0 bis 1}]. Bodenstation ist die Drohnenbasis */
 const OST=7,OMAX=()=>S.welt?8:4,orbR=(tm=0)=>(S.welt?13:8)+round(1.5*(max(1,...S.e.filter(e=>e.k==='hangar'&&e.tm===tm&&e.pr>=1).map(lv))-1)),orbDa=()=>(S.orb||[]).filter(o=>o.st>=OST);let orbW=0;
@@ -859,7 +874,7 @@ function canPlace(k,tx,ty,tm,m=0){
  for(const e of S.e)if(e.b&&e.tm===tm&&e.pr>=1){const gx=max(e.tx-tx-d.w,tx-e.tx-e.w,0),gy=max(e.ty-ty-d.h,ty-e.ty-e.h,0);if(max(gx,gy)<=4)return true}
  return false}
 const baut=tm=>S.e.filter(e=>e.b&&e.tm===tm&&(e.pr<1||e.up!=null)).length,trupps=tm=>1+max(1,...S.e.filter(e=>e.k==='zentrale'&&e.tm===tm).map(lv));
-function ausbau(b){const l=lv(b)+1,t=S.tm[b.tm];if(l>maxStufe()||b.pr<1||b.up!=null||baut(b.tm)>=trupps(b.tm)||!kann(b.tm,stufenPreis(b.k,l)))return false;zahle(b.tm,stufenPreis(b.k,l));b.up=0;return true}
+function ausbau(b){const l=lv(b)+1,t=S.tm[b.tm];if(l>maxStufe()||b.pr<1||b.up!=null||baut(b.tm)>=trupps(b.tm)||!kann(b.tm,stufenPreis(b.k,l)))return false;zahle(b.tm,stufenPreis(b.k,l));b.up=0;b.uok=0;return true}
 function sperre(k,tm){const d=D[k];if(d.welt&&!S.welt)return'Nur im Open World';if(d.need&&!has(tm,d.need))return'Braucht: '+B[d.need].n;if(U[k]&&!has(tm,d.by))return'Braucht: '+B[d.by].n;if(d.st&&!S.e.some(e=>e.tm===tm&&e.k===d.by&&e.pr>=1&&lv(e)>=d.st))return'Braucht: '+B[d.by].n+' Stufe '+d.st;return''}
 function place(k,tx,ty,tm){const t=S.tm[tm],d=B[k];if(t.cash<d.c||sperre(k,tm)||baut(tm)>=trupps(tm)||!canPlace(k,tx,ty,tm))return null;t.cash-=d.c;return addB(k,tm,tx,ty,0)}
 function train(k,tm){
@@ -934,9 +949,10 @@ function tapL(x,y,tw){
  if(mode==='absetz'){if(absetzen(myU().filter(u=>u.k==='luft'),x,y)){fx.push({k:'ring',x,y,l:.6,m:.6,r:30,c:'#7fdcec'});ton('befehl')}mode=null;cmds();return}
  if(mode==='cap'){const e=pick(x,y),L=myU().filter(u=>u.k==='imposter');if(e&&e.b&&fremd(e.tm,0)&&L.length){order(L,'att',e.x,e.y,e);fx.push({k:'ring',x:e.x,y:e.y,l:.6,m:.6,r:e.w*T*.6,c:'#ffd27a'});funk('Imposter schleicht sich an: '+B[e.k].n);ton('befehl');mode=null;cmds()}else funk('Tippe auf ein feindliches Gebäude');return}
  const e=pick(x,y),us=myU(),fo=us.filter(u=>u.k==='abbau'),now=performance.now();
- if(e&&e.tm===0&&e.k==='aufbereitung'&&fo.length&&!fo.every(u=>u.abl===e.id&&(!(u.load>0)||u.ord==='ret'))){
+ if(e&&e.tm===0&&(e.k==='aufbereitung'||B[e.k]?.erz)&&fo.length&&!fo.every(u=>u.abl===e.id&&(!(u.load>0)||u.ord==='ret'))){
   for(const u of fo){u.abl=e.id;u.home=0;u.wt=0;if(u.load>0){u.ord='ret';u.mv=0}else if(u.ord!=='harv'){u.ord='harv';u.mv=0}}
   mode=null;fx.push({k:'ring',x:e.x,y:e.y,l:.7,m:.7,r:e.w*T*.5,c:'#35cfe6'});funk((fo.length>1?fo.length+' Förderer entladen':'Förderer entlädt')+' bei '+werkName(e.id)+(e.pr<1?', sobald sie fertig ist':''));ton('befehl');cmds();return}
+ if(S.welt&&e&&e.tm===0&&us.length&&us.every(u=>u.k==='verteiler')&&e.k!=='verteiler'&&(e.b?UEB[e.k]||e.up!=null||e.k==='akw':kannPlatte(e))){if(wunsch(e)){fx.push({k:'ring',x:e.x,y:e.y,l:.7,m:.7,r:e.b?e.w*T*.55:30,c:EF[e.b?1:2]});ton('befehl')}mode=null;cmds();return}
  if(e&&e.tm===0){
   if(mode==='amove')mode=null;
   if(plaetze(e)&&!(e.b&&e.pr<1)&&us.some(u=>U[u.k].inf)&&!sel.includes(e.id)&&frei(e)>0){const n=einsteigen(us,e);if(n){fx.push({k:'ring',x:e.x,y:e.y,l:.5,m:.5,r:24,c:'#19a7bd'});funk(n===1?'Ein Trupp steigt ein':n+' Trupps steigen ein');ton('befehl');cmds();return}}
@@ -947,6 +963,7 @@ function tapL(x,y,tw){
  if(us.length){
   const i=tl(y)*N+tl(x),am=mode==='amove';
   const f=fo.length?feldBei(x,y):0;
+  if(f&&S.welt&&FL[f].e&&!lagerDa(FL[f].e))funk('Du brauchst ein '+EN[FL[f].e]+'lager mit freiem Platz',1);
   if(f){if(!FL[f].ti.some(i=>salt[i]>12)){funk(FL[f].n+' ist leer');return}fo.forEach((u,j)=>abbauen(u,f,!j&&salt[i]>12?i:-1));funk((fo.length>1?fo.length+' Förderer bauen ':'Förderer baut ')+FL[f].n+' ab');const r=us.filter(u=>u.k!=='abbau');if(r.length)order(r,am?'amove':'move',x,y)}
   else order(us,am?'amove':'move',x,y);
   fx.push({k:'ring',x,y,l:.5,m:.5,r:20,c:am?'#ff5a3c':'#e6e3da'});ton('befehl');mode=null;cmds();return}
@@ -1033,7 +1050,7 @@ function fxTick(dt){
  for(const f of fx){f.l-=dt;if(f.k==='rauch'){f.vx+=(13-f.vx)*dt*1.1;f.vy+=((f.c===2?-3:-15)-f.vy)*dt*.9;f.a+=f.da*dt}if(f.vx)f.x+=f.vx*dt;if(f.vy){f.y+=f.vy*dt;if(f.g)f.vy+=f.g*dt}}fx=fx.filter(f=>f.l>0);if(fx.length>420)fx.splice(0,fx.length-420)}
 
 /* ---------- Bilder laden ---------- */
-const IM={},GR={"welt":3826208,"basis":6367314,"karte0.webp":768664,"karte1.webp":827030,"karte2.webp":772194,"karte3.webp":750448,"karte4.webp":1672816,"karte5.webp":1271632,"karte6.webp":1571780,"karte7.webp":997568};let AT=null,land=null,LG=null,miniLand=null;const LQ=1.2;
+const IM={},GR={"welt":4405753,"basis":6367314,"karte0.webp":768664,"karte1.webp":827030,"karte2.webp":772194,"karte3.webp":750448,"karte4.webp":1672816,"karte5.webp":1271632,"karte6.webp":1571780,"karte7.webp":997568};let AT=null,land=null,LG=null,miniLand=null;const LQ=1.2;
 async function holen(n,melde){
  const r=await fetch(n);if(!r.ok)throw Error(n);const q=r.body?.getReader?.();if(!q){const b=await r.blob();melde?.(b.size);return b}
  const p=[];for(;;){const{done,value}=await q.read();if(done)break;p.push(value);melde?.(value.length)}return new Blob(p,{type:n.endsWith('json')?'application/json':'image/webp'})}
@@ -1042,14 +1059,14 @@ let grund=null,geladen=0;const balken=()=>{};
 function grundladen(){return grund??=(async()=>{const f=['einheiten0.webp','einheiten1.webp','fx.webp','ex.webp','exg.webp','extra.webp','atlas.json','bau.webp','baum.webp'];const b=await Promise.all(f.map(n=>holen(n,k=>{geladen+=k;zeigLade()})));
   AT=JSON.parse(await b[6].text());Object.assign(AT[0],AT.x,AT.bau);for(const k of['b_hangar','b_silo','drohne','luft','werkstatt','werkstattA','imposter'])AT[1][k]??=AT[0][k].map(q=>{const r=[...q];r[7]??='e0';r[8]=k!=='imposter';return r});let m_;[IM.e0,IM.e1,IM.fx,IM.ex,IM.exg,IM.x0,IM.bau,m_]=await Promise.all([...b.slice(0,6),b[7],b[8]].map(bildAus));folge(m_,AT.bm);vorbereiten()})().catch(e=>{grund=null;throw e})}
 async function weltBereit(){
- const f=['welt.webp','welt0.webp','welt1.webp','welt.json','baumw.webp'];ladeAb=IM.fx?geladen:0;ladeZiel=(IM.fx?0:GR.basis)+(IM.w1?0:GR.welt);$('lade').hidden=false;$('lf').hidden=true;$('lt').textContent='Lade Open World';zeigLade();
+ const f=['welt.webp','welt0.webp','welt1.webp','welt.json','baumw.webp','erz.webp','erz.json','erzm.webp'];ladeAb=IM.fx?geladen:0;ladeZiel=(IM.fx?0:GR.basis)+(IM.w1?0:GR.welt);$('lade').hidden=false;$('lf').hidden=true;$('lt').textContent='Lade Open World';zeigLade();
  try{const jobs=[grundladen()];let w=null;if(!IM.w1)jobs.push(Promise.all(f.map(n=>holen(n,k=>{geladen+=k;zeigLade()}))).then(b=>{w=b}));await Promise.all(jobs);
-  if(w){const A=JSON.parse(await w[3].text());let m_;[IM.welt,IM.w0,IM.w1,m_]=await Promise.all([...w.slice(0,3),w[4]].map(bildAus));folge(m_,A.bm);for(const t of[0,1])for(const k in A[t]){const q=A[t][k];for(const e of q)e[7]='w'+t;AT[t][k]=k.startsWith('b_')&&AT[t][k]?[...AT[t][k],...q]:q}for(const t of[0,1])heliS[t].gunship=sil(t,'gunship')}
+  if(w){const A=JSON.parse(await w[3].text());let m_;[IM.welt,IM.w0,IM.w1,m_]=await Promise.all([...w.slice(0,3),w[4]].map(bildAus));folge(m_,A.bm);{const E=JSON.parse(await w[6].text()),[z,mk]=await Promise.all([w[5],w[7]].map(bildAus));IM.z0=z;folge(mk,E.bm);delete E.bm;Object.assign(AT[0],E)}for(const t of[0,1])for(const k in A[t]){const q=A[t][k];for(const e of q)e[7]='w'+t;AT[t][k]=k.startsWith('b_')&&AT[t][k]?[...AT[t][k],...q]:q}for(const t of[0,1])heliS[t].gunship=sil(t,'gunship')}
   geladen=GR.basis;$('lade').hidden=true;return true}
  catch(e){console.error(e);$('lt').textContent='Laden fehlgeschlagen. Prüfe deine Verbindung.';$('lf').hidden=false;geladen=IM.fx?GR.basis:0;return false}}
 let ladeZiel=1,ladeAb=0;function zeigLade(){const p=clamp((geladen-ladeAb)/ladeZiel,0,1);$('lb').style.transform=`scaleX(${p})`;$('lp').textContent=round(p*100)+' %'}
 const kartenBild={};let pilz=null;// Bilder und Ton des Atomschlags erst holen, wenn ein Raketensilo steht
-const pilzLaden=()=>{if(!S)return;const da=S.nk?.length||S.e.some(e=>e.k==='silo'&&e.tm===0);if(!da)return;pilz??=Promise.all(['pilz.webp','walze.webp','schwad.webp'].map(n=>holen(n).then(bildAus))).then(b=>{[IM.pilz,IM.walze,IM.schwad]=b}).catch(()=>{pilz=null});if(AC)kaL??=holen('atom.mp3').then(entpacken).then(([b,v])=>{ka=b;kav=v}).catch(()=>{kaL=null})};
+const pilzLaden=()=>{if(!S)return;const da=S.nk?.length||S.e.some(e=>(e.k==='silo'||e.k==='akw')&&e.tm===0);if(!da)return;pilz??=Promise.all(['pilz.webp','walze.webp','schwad.webp'].map(n=>holen(n).then(bildAus))).then(b=>{[IM.pilz,IM.walze,IM.schwad]=b}).catch(()=>{pilz=null});if(AC)kaL??=holen('atom.mp3').then(entpacken).then(([b,v])=>{ka=b;kav=v}).catch(()=>{kaL=null})};
 async function bereit(m){
  if(m===99)return weltBereit();
  const k='karte'+m+'.webp',alles=GR.basis+GR[k];ladeAb=0;ladeZiel=alles;$('lade').hidden=false;$('lf').hidden=true;$('lt').textContent='Lade '+MAPS[m].n;
@@ -1114,6 +1131,7 @@ function drawU(g,u,a,t){
  if(d.fly){const G2=u.k==='gunship',R=G2?21:27;sp(g,m,u.k,fr(a));for(const s of G2?[-1,1]:[0]){const x=(G2?-.8:-2.4)*cos(a)-sin(a)*26.4*s,y=(G2?-.8:-2.4)*sin(a)+cos(a)*26.4*s-(G2?13:11.5);g.save();g.translate(x,y);el(g,'rgba(20,20,20,.13)',0,0,R);g.rotate(t*31*(s||1)+s);g.globalAlpha=.55;for(let i=0;i<2;i++){ln(g,'#15171a',2,[[-R,0],[R,0]]);g.rotate(PI/2)}g.restore()}return}
  if(u.k==='orbit'){sp(g,0,'orbit',1);return}
  if(u.k==='werkstatt'){sp(g,m,(u.auf||0)>.5?'werkstattA':'werkstatt',fr(a));return}
+ if(u.k==='verteiler'){sp(g,0,'verteiler'+((u.load||0)>0&&u.id&&u.ez&&u.load<CAP?u.ez:''),fr(a));return}
  sp(g,m,u.k==='abbau'&&(u.load||0)>CAP*.45?u.ez?'abbauV'+u.ez:'abbauV':u.k,fr(a));
  if(d.tur){const r=S&&u.fl&&S.t-u.fl<.14?(1-(S.t-u.fl)/.14)*(u.k==='spaeh'||u.k==='flamm'?.6:u.k==='koloss'?5:3.4):0;g.save();g.translate(-cos(u.ta)*r,-sin(u.ta)*r);sp(g,m,u.k+'T',fr(u.ta));g.restore()}}
 /* Bauabschnitte: BM[Art][Stufe] nennt den Ausschnitt einer Reihenfolge-Karte. Jeder Bildpunkt trägt den Zeitpunkt, zu dem sein Bauteil gesetzt wird: 0 steht schon, 1 bis 250 neues Teil, 255 Boden und Schatten */
@@ -1149,7 +1167,7 @@ function drawB(g,b,t){
  if(o)kran(g,b,p,0);
  if(o)g.drawImage(o.c,o.x0,o.y0,o.b,o.h);
  else if(neu_){re(g,'rgba(24,19,15,.55)',-w/2+2,-h/2+2,w-4,h-4);g.globalAlpha=.35+.5*p;sp(g,b.tm,'b_'+b.k,0);g.globalAlpha=1}
- else sp(g,b.tm,'b_'+b.k,lv(b)-1);
+ else sp(g,b.tm,'b_'+b.k,bIx(b));
  const on=!(S&&b.id&&low(b.tm));
  if(!neu_||p>.93){
   if(b.k==='wachturm'&&b.bs?.length){g.save();g.beginPath();g.rect(-30,-80,60,64);g.clip();const P=[];b.bs.forEach((o,i)=>{for(const q of[-1,1])P.push([q*6.4+(b.bs.length>1?(i?1.5:-1.5):0),b.bs.length>1?(i?-19:-28):-22,o])});for(const[x,y,o]of P){g.save();g.translate(x,y);sp(g,b.tm,o.k,fr(o.ta,16));g.restore()}g.restore()}
@@ -1161,7 +1179,7 @@ function drawB(g,b,t){
  if(o.F.length&&p>.04&&p<.92)for(let i=0;i<(b.w>1?2:1);i++){const e=o.F[(floor(S.t*1.4+i*.5)+i*3)%o.F.length],q=sin(t*(47+i*9))*sin(t*(23+i*5)+i);if(q<.12)continue;g.globalCompositeOperation='lighter';g.globalAlpha=.75*q;{const l=g.createRadialGradient(e[0],e[1],0,e[0],e[1],12);l.addColorStop(0,'rgba(214,234,255,.85)');l.addColorStop(.18,'rgba(140,192,255,.42)');l.addColorStop(.5,'rgba(110,165,255,.12)');l.addColorStop(1,'rgba(90,140,255,0)');g.fillStyle=l;g.fillRect(e[0]-12,e[1]-12,24,24)}g.globalAlpha=.9;el(g,'#eef6ff',e[0],e[1],1.1);g.globalCompositeOperation='source-over';g.globalAlpha=1;if(!pause&&rnd()<.16)fx.push({k:'fl',x:b.x+e[0],y:b.y+e[1],vx:(rnd()-.5)*46,vy:-8-rnd()*16,g:220,l:.3,m:.34,r:.5,c:'#ffe3b0'})}
  kran(g,b,p,1)}
 /* Bautafel unter dem Gebäude: links Hammer oder Zielstufe, Balken in Abschnitten, rechts die Restzeit. Bleibt bei jedem Zoom gleich gut lesbar */
-const restzeit=b=>{const d=B[b.k];return(b.pr<1?(1-b.pr)*d.t:(1-b.up)*(STUFE[b.k].t||d.t)*(lv(b)===1?1.1:1.6))/(low(b.tm)?.4:1)/tempo},uhr=s=>{s=max(1,Math.ceil(s));return s<60?s+' s':floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const restzeit=b=>{const d=B[b.k];return(b.pr<1?(1-b.pr)*d.t:(1-b.up)*(STUFE[b.k].t||d.t)*(lv(b)===1?1.1:1.6))/(low(b.tm)?.4:1)/(b.ko>S.t?2:1)/tempo},uhr=s=>{s=max(1,Math.ceil(s));return s<60?s+' s':floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function bauTafel(g,b,x,y,t){
  const p=b.pr<1?b.pr:b.up,q=clamp(1/cam.z,.5,1.7),own=!b.tm,schwach=own&&low(0),f=own?schwach?['#ff9a5c','#d8501f']:b.pr<1?['#ffd27a','#d08a1c']:['#7fdcec','#1d93aa']:[HELL[b.tm],FARBE[b.tm]];
  g.save();g.translate(x,y);g.scale(q,q);
@@ -1213,6 +1231,7 @@ function draw(al,t,dt){
  for(const[e,x,y]of L){g.save();g.translate(x,y);if(e.u)drawU(g,e,dreh(e),t);else drawB(g,e,t+e.id);g.restore();
   if(e.b&&e.pr>=1&&!pause){const p=e.hp/e.mhp;
    if(e.k==='kraftwerk'&&rnd()<dt*3.2&&near(x,y))rauch(x+22,y-(rnd()<.5?52:29),2.2,5,0,8,-16);
+   if(e.k==='akw'&&e.vor?.[3]>0&&rnd()<dt*7&&near(x,y)){const o=rnd()<.5;rauch(x+(o?31:34)+(rnd()-.5)*8,y-(o?51:8),2.8,9,0,5,-15)}
    if(p<.6&&rnd()<dt*5&&near(x,y))rauch(x+(rnd()-.5)*e.w*20,y-12+(rnd()-.5)*e.h*14,1.9,7+(1-p)*8,1,6,-26)}
   if(e.b&&e.pr>=1&&e.hp<e.mhp*.5)for(let i=0,n=e.w>1?(e.hp<e.mhp*.25?3:2):1;i<n;i++){const hx=((e.id*37+i*61)%100/100-.5)*e.w*T*.6,hy=((e.id*53+i*29)%100/100-.5)*e.h*T*.5-8,s=26+((e.id+i*7)%5)*4;feuer(g,t+i*.7+e.id,x+hx,y+hy,s*1.5)}
   if(e.u&&!U[e.k].inf&&e.hp<e.mhp*.35&&!pause&&rnd()<dt*7&&near(x,y))rauch(x,y-8,1.1,6,1,4,-20)}
@@ -1236,12 +1255,13 @@ function draw(al,t,dt){
   g.globalAlpha=1}
  {const X0=S.welt?max(0,tl(v.x0)-2):0,X1=S.welt?min(N-1,tl(v.x1)+2):N-1,Y0=S.welt?max(0,tl(v.y0)-2):0,Y1=S.welt?min(N-1,tl(v.y1)+2):N-1;
   if(S.welt&&(nebT-=dt)<0){nebT=.7;nebel(0,N-1,0,N-1,1,X0,X1,Y0,Y1);fg.putImageData(fi,0,0)}nebel(X0,X1,Y0,Y1,min(1,dt*6));fg.putImageData(fi,0,0,X0,Y0,X1-X0+1,Y1-Y0+1);g.imageSmoothingEnabled=true;g.drawImage(fogC,0,0,W,W)}
- for(const w of S.nk||[])atomBild(g,w,t);
+ for(const w of S.nk||[]){if(w.sk){g.save();g.translate(w.x,w.y);g.scale(w.sk,w.sk);g.translate(-w.x,-w.y);atomBild(g,w,t);g.restore()}else atomBild(g,w,t)}
  if(S.orb?.length)orbBild(g,v,t);
  for(const[e,x,y0]of[...L,...F]){const y=y0-hoch(e),s=sl.has(e.id);{const n=plaetze(e),k=e.bs?.length||0;if(n&&(k||s)&&(e.tm===0||k)){const yy=e.b?y-e.h*T/2-34:y-U[e.k].r-22;for(let i=0;i<n;i++){const q=x+(i-(n-1)/2)*8;re(g,'#0b0d0e',q-3.5,yy-1,7,7);re(g,i<k?FARBE[e.tm]:'#4a5252',q-2.5,yy,5,5)}}}
   if(S.mp&&e.tm&&e.k==='zentrale'){const q=1/cam.z,n=FN[e.tm];g.font='600 '+13*q+'px "Saira Semi Condensed",Arial';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(n).width+12*q,Y=y-e.h*T/2-16*q;g.fillStyle='rgba(11,13,14,.84)';g.fillRect(x-w/2,Y-10*q,w,20*q);g.fillStyle=FARBE[e.tm];g.fillText(n,x,Y+q*.5);g.textBaseline='alphabetic'}
   if(e.b&&lv(e)>1){g.strokeStyle='#0b0d0e';for(const[c,lw]of[['#0b0d0e',4.4],[HELL[e.tm],2]]){g.strokeStyle=c;g.lineWidth=lw;g.lineCap='butt';g.lineJoin='miter';g.beginPath();for(let i=1;i<lv(e);i++){const a=x-e.w*T/2+5,b=y+e.h*T/2-3-i*5;g.moveTo(a,b+4);g.lineTo(a+6,b);g.lineTo(a+12,b+4)}g.stroke()}}
   if(e.u&&e.gu>1){const a=x+U[e.k].r+1,b=y+U[e.k].r-2;for(const[c,lw]of[['#0b0d0e',3.6],[HELL[e.tm],1.6]]){g.strokeStyle=c;g.lineWidth=lw;g.lineCap='butt';g.lineJoin='miter';g.beginPath();for(let i=1;i<e.gu;i++){g.moveTo(a-4,b-i*4+3);g.lineTo(a,b-i*4);g.lineTo(a+4,b-i*4+3)}g.stroke()}}
+  if(S.welt&&!e.tm)erzZeichen(g,e,x,y,t);
   if(e.hf&&!e.tm){const a=x-(e.b?e.w*T/2-8:U[e.k].r+3),b=e.b?y-e.h*T/2+4:y-U[e.k].r-4;for(const[c,lw]of[['#0b0d0e',4],['#ffcf9a',1.7]]){g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.arc(a,b,4.6,0,7);g.moveTo(a-3.2,b-3.2);g.lineTo(a+3.2,b+3.2);g.stroke()}}
   {const p=e.cp||0;if(p>0&&e.u&&!e.tm){re(g,'#0b0d0e',x-15,y+9,30,6);re(g,'#ffb35c',x-14,y+10,28*min(1,p),4)}}
   if(e.b&&(e.pr<1||e.up!=null))bauTafel(g,e,x,y+e.h*T/2+(s||e.pr>=1&&e.hp<e.mhp?13:6),t);
@@ -1325,10 +1345,11 @@ let karten=[];
 function symbol(c,k,tm=0,l=1){
  const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.scale(c.width/216,c.width/216);g.translate(108,72);buntR=max(buntR,6);
  if(AT[0][k+'B']){g.scale(5.1,5.1);g.translate(0,3.4);sp(g,0,k+'B',0)}
- else if(U[k]){const s={schuetze:4.3,raketen:4.3,imposter:8.4,spaeh:4.2,panzer:3.1,abbau:3,haubitze:2.7,heli:3,luft:2.05,sturm:2.35,transporter:3.2,werfer:3.1,rail:2.35,drohne:4,pionier:2.8,flamm:3,lenk:2.5,gunship:2.05,koloss:1.55,werkstatt:2.9,orbit:2.1}[k];g.scale(s,s);g.translate(0,{heli:7,luft:8,gunship:8,drohne:3,orbit:10,imposter:6}[k]||0);drawU(g,{k,tm,ta:.42,an:0,load:CAP,id:1,hp:1,mhp:1},k==='imposter'?1.2:.42,.02)}
+ else if(U[k]){const s={schuetze:4.3,raketen:4.3,imposter:8.4,spaeh:4.2,panzer:3.1,abbau:3,haubitze:2.7,heli:3,luft:2.05,sturm:2.35,transporter:3.2,werfer:3.1,rail:2.35,drohne:4,verteiler:3.1,pionier:2.8,flamm:3,lenk:2.5,gunship:2.05,koloss:1.55,werkstatt:2.9,orbit:2.1}[k];g.scale(s,s);g.translate(0,{heli:7,luft:8,gunship:8,drohne:3,orbit:10,imposter:6}[k]||0);drawU(g,{k,tm,ta:.42,an:0,load:CAP,id:1,hp:1,mhp:1},k==='imposter'?1.2:.42,.02)}
  else{const d=B[k],s=min(196/(d.w*T+14),140/(d.h*T+(k==='turm'?26:k==='wachturm'?40:d.h>2?24:30)));g.scale(s,s);g.translate(-3,k==='turm'?8:k==='wachturm'?18:9);drawB(g,{k,tm,w:d.w,h:d.h,pr:1,ta:.5,lv:l},0)}}
 // Reiter: 0 Gebäude, 1 Infanterie, 2 Fahrzeuge, 3 Luft
-const GRUPPE=k=>U[k].inf?1:U[k].fly||k==='orbit'?3:2,artikel=i=>(i?UK.filter(k=>GRUPPE(k)===i):BK).filter(k=>!D[k].welt||S?.welt);
+const BKW=BK.filter(k=>!B[k].erz&&k!=='akw').flatMap(k=>k==='kraftwerk'?[k,'akw']:k==='fabrik'?[k,'kobaltlager','titanlager','uranlager']:[k]);
+const GRUPPE=k=>U[k].inf?1:U[k].fly||k==='orbit'?3:2,artikel=i=>(i?UK.filter(k=>GRUPPE(k)===i):S?.welt?BKW:BK).filter(k=>!D[k].welt||S?.welt);
 function reiter(i){tab=i;for(let k=0;k<4;k++)$('r'+k).setAttribute('aria-selected',k===i);const K=$('karten');K.textContent='';K.scrollLeft=0;
  karten=artikel(i).map(k=>{const b=document.createElement('button');b.className='kt';b.innerHTML='<canvas width="216" height="144"></canvas><b></b><i></i><u></u><em></em>';b.children[1].textContent=D[k].n;b.children[2].textContent=kostTxt(D[k]);b.title=D[k].d;b.setAttribute('aria-label',D[k].n+', '+D[k].c+' Lithium. '+D[k].d);symbol(b.children[0],k);
   b.onclick=()=>{tonAn();if(U[k]){const s=sperre(k,0);if(s)funk(s);else if(!kann(0,U[k]))funk(fehlTxt(U[k])+': '+U[k].n+' kostet '+kostTxt(U[k]));else if(ausbilden(k))ton('klick');else if(!$('funk').lastChild?.textContent.startsWith('Höchstens'))funk('Warteschlange ist voll')}else{baue(k);ton('klick')}ui()};
@@ -1337,7 +1358,7 @@ const zaehl=a=>{const c={};for(const u of a)c[u.k]=(c[u.k]||0)+1;return Object.e
 let cmdSig='';
 function cmds(){cmdSig='';ui()}
 function ui(){
- if(!S||STUMM)return;const t=S.tm[0];$('salz').textContent=floor(t.cash).toLocaleString('de-DE');const fr=t.pw-t.use;$('watt').textContent=fr;if(S.welt){$('tit').textContent=floor(t.ti||0);$('ura').textContent=floor(t.ur||0)}$('strom').classList.toggle('knapp',fr<0);$('strom').style.setProperty('--ev',clamp(t.use/max(1,t.pw)*100,0,100)+'%');{const A=[0,0,0,0];let n=0;for(const e of S.e)if(e.tm===0){n+=(e.u?1:0)+(e.bs?.length||0);if(e.b)for(const q of e.q)A[GRUPPE(q.k)]++;if(e.b&&(e.pr<1||e.up!=null))A[0]++}$('tz').textContent=n+'/'+(S.welt?110:60);for(let k=0;k<4;k++){const m=$('r'+k).lastChild,v=A[k]||'';if(m.textContent!==String(v))m.textContent=v}}
+ if(!S||STUMM)return;const t=S.tm[0];$('salz').textContent=floor(t.cash).toLocaleString('de-DE');const fr=t.pw-t.use;$('watt').textContent=fr;if(S.welt){$('kob').textContent=floor(bestand(1));$('tit').textContent=floor(bestand(2));$('ura').textContent=floor(bestand(3))}$('strom').classList.toggle('knapp',fr<0);$('strom').style.setProperty('--ev',clamp(t.use/max(1,t.pw)*100,0,100)+'%');{const A=[0,0,0,0];let n=0;for(const e of S.e)if(e.tm===0){n+=(e.u?1:0)+(e.bs?.length||0);if(e.b)for(const q of e.q)A[GRUPPE(q.k)]++;if(e.b&&(e.pr<1||e.up!=null))A[0]++}$('tz').textContent=n+'/'+(S.welt?110:60);for(let k=0;k<4;k++){const m=$('r'+k).lastChild,v=A[k]||'';if(m.textContent!==String(v))m.textContent=v}}
  for(const{k,b,em,u}of karten){const z=!!sperre(k,0);b.classList.toggle('zu',z);b.classList.toggle('arm',!z&&!kann(0,D[k]));let n=0,p=0;
   if(U[k]){for(const e of S.e)if(e.tm===0&&e.b)e.q.forEach((q,i)=>{if(q.k===k){n++;if(!i)p=max(p,q.p)}})}else for(const e of S.e)if(e.tm===0&&e.k===k&&e.pr<1){p=max(p,e.pr)}
   em.textContent=n||'';u.style.transform=`scaleX(${p})`}
@@ -1347,7 +1368,8 @@ function ui(){
   if(e.k==='luft'&&!e.tm){const n=e.bs?.length||0;info=name(e)+', '+Math.ceil(e.hp)+' / '+e.mhp+(n?'. An Bord: '+zaehl(e.bs):'')+(e.ord==='lande'&&e.lp?e.wo==='aus'?e.mv?'. Unterwegs zum Landeplatz':'. Trupps steigen aus':e.mv?'. Holt Trupps ab':'. Trupps steigen ein':n?', '+(frei(e)?frei(e)+(frei(e)>1?' Plätze':' Platz')+' frei':'voll')+'. «Absetzen» wählt den Landeplatz':'. Leer. Wähle Infanterie und tippe den Lufttransporter an, er landet bei ihr')}
   if(e.k==='imposter'&&!e.tm){const z=e.ord==='cap'&&I.get(e.tg);info=name(e)+', '+Math.ceil(e.hp)+' / '+e.mhp+(z?e.cp>0?'. Übernimmt '+B[z.k].n+': '+floor(e.cp*100)+' %':'. Unterwegs zu '+B[z.k].n:S.e.some(o=>o.b&&o.tm&&!o.x_&&seen(o))?'. Tippe auf ein feindliches Gebäude, er übernimmt es für dich':'. Noch kein feindliches Gebäude entdeckt, schick Späher voraus')}
   if(e.k==='abbau'&&!e.tm)info=name(e)+', '+Math.ceil(e.hp)+' / '+e.mhp+'. Ladung '+round(e.load/CAP*10)*10+' %'+(S.welt&&e.load>0?' '+ERZ[e.ez||0].n:'')+'. Abbau: '+(e.feld?FL[e.feld].n+' ('+rest(FL[e.feld])+' %)':'automatisch')+'. Entladen: '+(e.abl&&live(I.get(e.abl))?werkName(e.abl):'automatisch')+(e.feld||e.abl?'':'. Tippe auf ein Vorkommen oder eine Aufbereitung')}
- else if(us.length)info=zaehl(us)+(us.every(u=>u.k==='abbau')?'. Tippe auf ein Vorkommen oder eine Aufbereitung':'');
+ if(S.welt&&s.length===1&&!s[0].tm&&!mode)info=(s[0].k==='verteiler'?name(s[0])+', '+Math.ceil(s[0].hp)+' / '+s[0].mhp:info)+erzInfo(s[0]);
+ if(s.length!==1&&!mode&&us.length)info=zaehl(us)+(us.every(u=>u.k==='abbau')?'. Tippe auf ein Vorkommen oder eine Aufbereitung':'');
  if(!mode&&us.length&&us.every(u=>U[u.k].inf)&&S.e.some(e=>e.tm===0&&plaetze(e)&&frei(e)>0&&!(e.b&&e.pr<1)))info=zaehl(us)+'. Zum Einsteigen auf Wachturm, Transporter oder Lufttransporter tippen';
  const L=[];
  if(mode==='bau')L.push(['bau','Hier bauen','gelb'],['ab','Abbrechen']);
@@ -1361,7 +1383,7 @@ function ui(){
   {const v=s.filter(e=>e.tm===0&&e.bs?.length);if(v.length)L.push(['aus','Aussteigen ('+v.reduce((n,e)=>n+e.bs.length,0)+')','petrol'])}
   if(own&&b.pr>=1){if(b.up!=null)L.push(['auf0','Ausbau abbrechen']);else if(lv(b)<maxStufe()){const p=stufenPreis(b.k,lv(b)+1),q=kann(0,p);L.push(['auf','Ausbauen '+kostTxt(p),q?'gelb':'',!q])}
    if(b.hp<b.mhp)L.push(['rep','Reparieren',b.rep?'an':'']);if(b.q.length)L.push(['qx','Auftrag abbrechen']);if(b.k!=='zentrale'&&!(b.k==='posten'&&!has(0,'zentrale')))L.push(['sell','Verkaufen'])}
-  if(own&&b.pr<1)L.push(['sell','Bau abbrechen']);
+  if(own&&b.pr<1)L.push(['sell','Bau abbrechen']);erzKnoepfe(L,own?b:null,us);
   if(sel.length)L.push(['weg','Abwählen']);
   if(has(0,'feuerleit'))L.push(['sperr','Sperrfeuer',t.tide>=1?(mode==='sperr'?'an':'gelb'):'',t.tide<1,t.tide]);
   if(S.orb?.length){const D_=orbDa(),f=D_.filter(o=>!o.z).length;L.push(['orbit','Orbitbild',mode==='orbit'?'an':f?'petrol':'',!D_.length,D_.length?1:max(...S.orb.map(o=>o.st/OST)),D_.length?f?f+' frei':'':'steigt'])}
@@ -1386,12 +1408,12 @@ const CMD={
  /* Feuer einstellen: anhalten und schweigen bis «Feuer frei» oder Angriffsbefehl */
  hf(){const L=mySel().filter(e=>e.u||armed(e)),W_=L.filter(armed),an=W_.length&&W_.every(e=>e.hf);if(an){for(const e of W_)e.hf=0;funk('Feuer frei')}else{for(const e of L){if(armed(e))e.hf=1;e.tg=0;if(e.u){e.ord='idle';e.ch=e.cp=0;if(e.k==='werkstatt'&&!e.auf)e.will=0;halt(e)}}if(W_.length)funk('Feuer eingestellt')}ton('befehl');cmds()},weg(){sel=[];mode=null;cmds()},
  rep(){const b=mySel()[0];if(b)b.rep=b.rep?0:1;cmds()},
- qx(){const b=mySel()[0];if(b?.q.length){const q=b.q.pop();zahle(0,U[q.k],-1)}cmds()},
+ qx(){const b=mySel()[0];if(b?.q.length){const q=b.q.pop();if(q.ok&&S.welt)erzK(U[q.k]).forEach((v,i)=>vor(b)[i]+=v);zahle(0,U[q.k],-1)}cmds()},
  auf(){const b=mySel()[0];if(!b?.b)return;if(ausbau(b))ton('bau');else funk(baut(0)>=trupps(0)?'Alle Bautrupps sind beschäftigt':fehlTxt(stufenPreis(b.k,min(5,lv(b)+1))));cmds()},
- auf0(){const b=mySel()[0];if(b?.up!=null){zahle(0,stufenPreis(b.k,lv(b)+1),-1);b.up=null}cmds()},
+ auf0(){const b=mySel()[0];if(b?.up!=null){if(b.uok&&S.welt)erzK(stufenPreis(b.k,lv(b)+1)).forEach((v,i)=>vor(b)[i]+=v);b.uok=0;zahle(0,stufenPreis(b.k,lv(b)+1),-1);b.up=null}cmds()},
  absetz(){mode=mode==='absetz'?null:'absetz';cmds()},
  aus(){const n=[],F=mySel().filter(e=>e.k==='luft'&&e.bs?.length);if(F.length&&absetzen(F))ton('befehl');for(const e of mySel())if(e.bs?.length&&e.k!=='luft')n.push(...aus(e));if(n.length){sel=n.map(u=>u.id);ton('befehl')}cmds()},
- sell(){const b=mySel()[0];if(!b||!b.b)return;let w=B[b.k].c;for(let l=2;l<=lv(b);l++)w+=preis(b.k,l);if(b.up!=null)zahle(0,stufenPreis(b.k,lv(b)+1),-1);for(const q of b.q){S.tm[0].ti=(S.tm[0].ti||0)+(U[q.k].ti||0);S.tm[0].ur=(S.tm[0].ur||0)+(U[q.k].ur||0)}S.tm[0].cash+=w*(b.pr<1?1:.5)+b.q.reduce((n,q)=>n+U[q.k].c,0);b.x_=1;I.delete(b.id);for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++)occ[(b.ty+y)*N+b.tx+x]=0;regrid();powers();if(b.bs?.length)aus(b);sel=[];ton('bau');cmds()},
+ sell(){const b=mySel()[0];if(!b||!b.b)return;erzZurueck(b);let w=B[b.k].c;for(let l=2;l<=lv(b);l++)w+=preis(b.k,l);if(b.up!=null)zahle(0,stufenPreis(b.k,lv(b)+1),-1);for(const q of b.q){S.tm[0].ti=(S.tm[0].ti||0)+(U[q.k].ti||0);S.tm[0].ur=(S.tm[0].ur||0)+(U[q.k].ur||0)}S.tm[0].cash+=w*(b.pr<1?1:.5)+b.q.reduce((n,q)=>n+U[q.k].c,0);b.x_=1;I.delete(b.id);for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++)occ[(b.ty+y)*N+b.tx+x]=0;regrid();powers();if(b.bs?.length)aus(b);sel=[];ton('bau');cmds()},
  sperr(){mode=mode==='sperr'?null:'sperr';cmds()},
  atom(){mode=mode==='atom'?null:'atom';cmds()},
  cap(){mode=mode==='cap'?null:'cap';if(mode&&!S.e.some(e=>e.b&&e.tm&&!e.x_&&seen(e)))funk('Noch kein feindliches Gebäude entdeckt. Schick einen Spähwagen oder eine Orbitdrohne voraus');cmds()},
@@ -1450,7 +1472,7 @@ addEventListener('keyup',e=>{delete tasten[e.key.toLowerCase()]});addEventListen
 
 /* ---------- Menüs ---------- */
 const PADHILFE='<p><b>Controller:</b> Linker Stick bewegt den Zeiger, rechter Stick die Karte, <b>L2 und R2</b> zoomen. <b>✕</b> wählt und befiehlt, gedrückt halten spannt einen Rahmen, <b>○</b> bricht ab, <b>□</b> alle Truppen, <b>△</b> Angriff. <b>Steuerkreuz</b> wählt Gebäude und Truppen, <b>R1</b> baut, <b>L1</b> nächster Förderer. <b>Options</b> öffnet das Menü, <b>Touchpad</b> die grosse Karte, <b>L3</b> springt zur Basis.</p>';
-const HILFE='<div id="hilfe"><p><b>Tippen</b> wählt Einheiten und schickt sie los, auch auf Gegner.</p><p><b>Zweimal tippen</b> wählt alle Einheiten dieser Art im Bild.</p><p><b>Lange drücken und ziehen</b> spannt einen Rahmen auf.</p><p><b>Ziehen</b> verschiebt die Karte, <b>zwei Finger</b> zoomen.</p><p><b>Maus:</b> Zeiger an den Bildrand bewegt die Karte, mit gedrückter rechter Taste ziehst du sie, das Mausrad zoomt.</p><p><b>Förderer lenken:</b> Förderer wählen, dann ein Vorkommen zum Abbauen oder eine Aufbereitung zum Entladen antippen.</p><p><b>Feuer einstellen:</b> Gewählte Einheiten und Türme halten an und schiessen erst wieder bei «Feuer frei» oder einem Angriff.</p><p><b>Imposter:</b> Kaserne und Radar nötig. Er geht als Feind durch, bis er ganz nah ist. Imposter wählen, «Übernehmen» und dann ein entdecktes feindliches Gebäude antippen. Nach vier Sekunden gehört es dir, der Imposter ist dann verbraucht. Das geht bei jedem Gebäude, auch bei einer Kommandozentrale, im Bau oder während eines Ausbaus.</p><p><b>Mehrere Gegner</b> bekämpfen sich auch gegenseitig. Jeder hat eine eigene Farbe.</p><p><b>Einsteigen:</b> Infanterie wählen, dann auf Wachturm oder Transporter tippen.</p><p><b>Lufttransporter:</b> Panzerwerk und Radar nötig. Infanterie wählen und ihn antippen, er landet bei den Trupps und nimmt vier davon auf. «Absetzen» wählt den Landeplatz. Wird er in der Luft abgeschossen, sind die Trupps verloren.</p><p><b>Mobile Werkstatt:</b> Hinfahren und aufstellen. Im Kreis werden alle Fahrzeuge und Flieger repariert.</p><p><b>Orbitdrohne:</b> In der Drohnenbasis bauen, dann «Orbitbild» und eine dunkle Stelle antippen, auch auf der Übersichtskarte. Die Stelle bleibt sichtbar, bis du die Drohne neu ausrichtest.</p><p><b>Ausbauen:</b> Gebäude antippen, dann Ausbauen. Ein höheres Panzerwerk baut stärkere und neue Fahrzeuge.</p><p><b>Open World:</b> Je weiter aussen, desto stärker die Gegner und desto besser die Erze. Ein Pionierfahrzeug errichtet überall einen Aussenposten. Titan und Uran braucht es für Stufe 4 und 5.</p>'+PADHILFE+'<p><b>Quellen:</b> Code, Grafiken, Karten und Namen sind für dieses Spiel neu erstellt. Töne: gemeinfreie Aufnahmen (CC0) aus der Free Firearm Sound Library und von OpenGameArt. Schrift: Saira von Omnibus-Type (SIL Open Font License).</p></div>';
+const HILFE='<div id="hilfe"><p><b>Tippen</b> wählt Einheiten und schickt sie los, auch auf Gegner.</p><p><b>Zweimal tippen</b> wählt alle Einheiten dieser Art im Bild.</p><p><b>Lange drücken und ziehen</b> spannt einen Rahmen auf.</p><p><b>Ziehen</b> verschiebt die Karte, <b>zwei Finger</b> zoomen.</p><p><b>Maus:</b> Zeiger an den Bildrand bewegt die Karte, mit gedrückter rechter Taste ziehst du sie, das Mausrad zoomt.</p><p><b>Förderer lenken:</b> Förderer wählen, dann ein Vorkommen zum Abbauen oder eine Aufbereitung zum Entladen antippen.</p><p><b>Feuer einstellen:</b> Gewählte Einheiten und Türme halten an und schiessen erst wieder bei «Feuer frei» oder einem Angriff.</p><p><b>Imposter:</b> Kaserne und Radar nötig. Er geht als Feind durch, bis er ganz nah ist. Imposter wählen, «Übernehmen» und dann ein entdecktes feindliches Gebäude antippen. Nach vier Sekunden gehört es dir, der Imposter ist dann verbraucht. Das geht bei jedem Gebäude, auch bei einer Kommandozentrale, im Bau oder während eines Ausbaus.</p><p><b>Mehrere Gegner</b> bekämpfen sich auch gegenseitig. Jeder hat eine eigene Farbe.</p><p><b>Einsteigen:</b> Infanterie wählen, dann auf Wachturm oder Transporter tippen.</p><p><b>Lufttransporter:</b> Panzerwerk und Radar nötig. Infanterie wählen und ihn antippen, er landet bei den Trupps und nimmt vier davon auf. «Absetzen» wählt den Landeplatz. Wird er in der Luft abgeschossen, sind die Trupps verloren.</p><p><b>Mobile Werkstatt:</b> Hinfahren und aufstellen. Im Kreis werden alle Fahrzeuge und Flieger repariert.</p><p><b>Orbitdrohne:</b> In der Drohnenbasis bauen, dann «Orbitbild» und eine dunkle Stelle antippen, auch auf der Übersichtskarte. Die Stelle bleibt sichtbar, bis du die Drohne neu ausrichtest.</p><p><b>Ausbauen:</b> Gebäude antippen, dann Ausbauen. Ein höheres Panzerwerk baut stärkere und neue Fahrzeuge.</p><p><b>Open World:</b> Je weiter aussen, desto stärker die Gegner und desto besser die Erze. Ein Pionierfahrzeug errichtet überall einen Aussenposten. </p><p><b>Erze in der Open World:</b> Kobalt, Titan und Uran kommen in eigene Lager. Verteiler holen sie dort und bringen sie von selbst dorthin, wo etwas auf Material wartet. Wohin sie sonst liefern, bestimmst du: Gebäude wählen und «Überladen», Fahrzeuge wählen und «Panzerplatten», oder einen Verteiler wählen und das Ziel antippen.</p><p><b>Kobalt</b> überlädt ein Gebäude für 60 Sekunden und steckt in Drohnen, Railguns und Radar-Ausbau. <b>Titan</b> gibt einem Fahrzeug für immer 40 % mehr Leben und ist für Stufe 4 und schwere Waffen. <b>Uran</b> treibt Atomkraftwerk und Atomrakete an und ist für Stufe 5. Volle Uran-Förderer locken Feinde an.</p>'+PADHILFE+'<p><b>Quellen:</b> Code, Grafiken, Karten und Namen sind für dieses Spiel neu erstellt. Töne: gemeinfreie Aufnahmen (CC0) aus der Free Firearm Sound Library und von OpenGameArt. Schrift: Saira von Omnibus-Type (SIL Open Font License).</p></div>';
 function menue(){if(S.over)return;pause=!MP;$('dlg').hidden=false;$('dlgi').innerHTML='<h2>Pause</h2><button class="haupt" id="mw">Weiterspielen</button><div><span class="l">Tempo</span><div class="seg" id="tempo"></div></div><div class="paar"><button class="zweit" id="mt"></button>'+(document.fullscreenEnabled?'<button class="zweit" id="mv"></button>':'')+'<button class="zweit" id="mr">Zurücksetzen</button><button class="zweit" id="mk">Konto</button><button class="zweit" id="mn">Hauptmenü</button></div><details><summary>So wird gespielt</summary>'+HILFE+'</details>';$('dlg').scrollTop=0;
  const tp=()=>{$('tempo').innerHTML=[1,1.5,2].map(v=>`<button aria-pressed="${v===tempo}">${String(v).replace('.',',')}×</button>`).join('');[...$('tempo').children].forEach((b,i)=>b.onclick=()=>{tempo=[1,1.5,2][i];tp()})};tp();
  $('mr').onclick=()=>{$('dlgi').innerHTML='<h2>Zurücksetzen?</h2><p>Der Einsatz «'+kartenName(S.map)+'» beginnt von vorne, mit denselben Gegnern und Startplätzen. Dein jetziger Spielstand geht verloren.</p><button class="haupt" id="rj">Ja, zurücksetzen</button><button class="zweit" id="rn">Abbrechen</button>';$('dlg').scrollTop=0;
@@ -1532,7 +1554,7 @@ function lageAuf(){$('lage').hidden=false;lage();document.fonts?.ready.then(()=>
 const SK=w=>w?'trockenmeer-welt':'trockenmeer',kartenName=m=>m===99?'Open World':MAPS[m].n;
 const lade=w=>{try{const d=JSON.parse(localStorage.getItem(SK(w)));return d?.v===1?d:null}catch{return null}};
 function titel(){pause=true;$('lage').hidden=$('welt').hidden=$('netz').hidden=true;grundladen().catch(()=>{});for(let i=0;i<MAPS.length;i++)lageBild(i);$('titel').hidden=false;$('weiter').hidden=!lade();$('wweiter').hidden=!lade(1)}
-function an(){const w=!!S.welt;$('titS').hidden=$('uraS').hidden=$('mgr').hidden=!w;$('stand').classList.toggle('voll',w);mc.classList.remove('gross');$('welt').hidden=$('netz').hidden=true;$('funk').textContent='';$('titel').hidden=true;$('lage').hidden=true;$('dlg').hidden=true;pause=false;pilzLaden();groesse();gelaende();reiter(0);ziele();cmds();ui()}
+function an(){const w=!!S.welt;$('kobS').hidden=$('titS').hidden=$('uraS').hidden=$('mgr').hidden=!w;$('stand').classList.toggle('voll',w);mc.classList.remove('gross');$('welt').hidden=$('netz').hidden=true;$('funk').textContent='';$('titel').hidden=true;$('lage').hidden=true;$('dlg').hidden=true;pause=false;pilzLaden();groesse();gelaende();reiter(0);ziele();cmds();ui()}
 async function los_(m,g,p,z=1,f){if(!await bereit(m))return;if(m===99)neuWelt(g,p);else neu(m,g,p,z,f);an();if(m===99)await vorladen()}
 // kurz warten, bis der Boden rund um die Basis da ist
 async function vorladen(){pause=true;$('lade').hidden=false;$('lf').hidden=true;$('lt').textContent='Lade Gelände';const t0=performance.now(),A=CH*T,L=[];for(const[a,b]of[[0,0],[-1,0],[1,0],[0,-1],[0,1]]){const x=clamp(floor((cam.x+a*vw/2/cam.z)/A),0,7),y=clamp(floor((cam.y+b*vh/2/cam.z)/A),0,7);if(!L.some(q=>q[0]===x&&q[1]===y))L.push([x,y])}
@@ -1545,7 +1567,7 @@ $('start').onclick=()=>{tonAn();lageAuf()};$('los').onclick=()=>{tonAn();neuStar
 /* ---------- Speichern ---------- */
 const packen=()=>({...S,salz:S.welt?Array.from(salt).filter((v,i)=>smax[i]).map(v=>round(v)):Array.from(salt,v=>round(v)),erk:Array.from(expl).join(''),kam:[cam.x,cam.y,cam.z],ai:S.ai});
 const ALT={'kutter':'abbau','taucher':'schuetze','hecht':'spaeh','krabbe':'panzer','kugelfisch':'haubitze','rochen':'heli','panzerwal':'sturm','leuchtturm':'zentrale','windrad':'kraftwerk','saline':'aufbereitung','glocke':'kaserne','werft':'fabrik','harpune':'turm','echolot':'radar','gezeiten':'feuerleit','kommando':'schuetze'},ALTS={bolzen:'mg',torpedo:'rakete',kugel:'granate',bombe:'moerser'};
-function auf(d){d=JSON.parse(JSON.stringify(d));delete d.lad;for(const e of d.e){if(e.k==='kommando'){e.hp=e.mhp=U.schuetze.hp;e.ord='idle';e.tg=0}for(const o of e.bs||[])if(o.k==='kommando'){o.k='schuetze';o.hp=U.schuetze.hp}}d.shots=d.shots.filter(h=>h.w!=='praez');for(const e of d.e){e.k=ALT[e.k]||e.k;for(const q of e.q||[])q.k=ALT[q.k]||q.k}for(const h of d.shots)h.w=ALTS[h.w]||h.w;for(const e of d.e)if(e.k==='turm'||e.k==='wachturm'){const m=round(B[e.k].hp*(1+.35*(lv(e)-1)));e.hp*=m/e.mhp;e.mhp=m}makeMap(d.map);if(d.zus)erzfeld(smax,erz,block,N,...d.zus,0,1);if(d.welt){let j=0;salt=new Float32Array(N*N);for(let i=0;i<N*N;i++)if(smax[i])salt[i]=d.salz[j++]}else salt=Float32Array.from(d.salz);expl=Uint8Array.from(d.erk,c=>+c);[cam.x,cam.y,cam.z]=d.kam;delete d.salz;delete d.erk;delete d.kam;S=d;I=new Map(S.e.map(e=>[e.id,e]));occ=new Int32Array(N*N);for(const b of S.e)if(b.b)for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++)occ[(b.ty+y)*N+b.tx+x]=b.id;sel=[];fx=[];herde=[];spaete.length=0;mode=null;ghost=null;felder();regrid();powers();sight()}
+function auf(d){d=JSON.parse(JSON.stringify(d));delete d.lad;for(const e of d.e){if(e.k==='kommando'){e.hp=e.mhp=U.schuetze.hp;e.ord='idle';e.tg=0}for(const o of e.bs||[])if(o.k==='kommando'){o.k='schuetze';o.hp=U.schuetze.hp}}d.shots=d.shots.filter(h=>h.w!=='praez');for(const e of d.e){e.k=ALT[e.k]||e.k;for(const q of e.q||[])q.k=ALT[q.k]||q.k}for(const h of d.shots)h.w=ALTS[h.w]||h.w;for(const e of d.e)if(e.k==='turm'||e.k==='wachturm'){const m=round(B[e.k].hp*(1+.35*(lv(e)-1)));e.hp*=m/e.mhp;e.mhp=m}makeMap(d.map);if(d.zus)erzfeld(smax,erz,block,N,...d.zus,0,1);if(d.welt){let j=0;salt=new Float32Array(N*N);for(let i=0;i<N*N;i++)if(smax[i])salt[i]=d.salz[j++]}else salt=Float32Array.from(d.salz);expl=Uint8Array.from(d.erk,c=>+c);[cam.x,cam.y,cam.z]=d.kam;delete d.salz;delete d.erk;delete d.kam;S=d;I=new Map(S.e.map(e=>[e.id,e]));occ=new Int32Array(N*N);for(const b of S.e)if(b.b)for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++)occ[(b.ty+y)*N+b.tx+x]=b.id;sel=[];fx=[];herde=[];spaete.length=0;mode=null;ghost=null;erzAlt();felder();regrid();powers();sight()}
 function sichern(){if(S&&!S.over&&!S.mp)try{localStorage.setItem(SK(S.welt),JSON.stringify(packen()));kontoStand(S.welt,SOFORT)}catch{}}
 setInterval(()=>{if(!pause)sichern()},12000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!pause&&!S.over&&!MP){SOFORT=1;sichern();SOFORT=0;menue()}});
@@ -1847,6 +1869,89 @@ $('kweg').onclick=()=>{$('kweg2').hidden=!$('kweg2').hidden};$('kweg3').onclick=
 rpc('sc_rangliste').then(()=>{K.an=1;$('kstart').hidden=false}).catch(()=>{});
 if(K.token)rpc('sc_ich',{p_token:K.token}).then(async r=>{if(r?.profil){K.p=r.profil;nname=K.p.name;await staendeAb();kontoMal()}else if(r?.fehler)kontoWeg()}).catch(()=>{});
 
+/* ---------- Open World: Erzlager, Verteiler und die Wirkung der Erze ----------
+   Förderer bringen Kobalt, Titan und Uran in das passende Lager (lg = Bestand je Erz). Verteiler holen es dort und bringen es zu Gebäuden (vor = was am Gebäude liegt) oder Fahrzeugen.
+   Bedarf entsteht von selbst (Ausbau, Drohnen, Atomkraftwerk, Atomrakete) oder auf deinen Wunsch (wu: Überladen mit Kobalt, Panzerplatten aus Titan) */
+const EN=['Lithium','Kobalt','Titan','Uran'],EK=['Li','Co','Ti','U'],EF=['#e9ebe4','#e06aa6','#e0a468','#ecd04a'],UEBK=40,UEBT=60,AKWT=60;
+const UEB={kaserne:'bildet doppelt so schnell aus',fabrik:'baut doppelt so schnell',hangar:'baut doppelt so schnell',turm:'feuert doppelt so schnell',feuerleit:'lädt doppelt so schnell',silo:'lädt doppelt so schnell',aufbereitung:'bringt 50 % mehr Ertrag',kraftwerk:'liefert 50 % mehr Energie'};
+const mein=e=>S.welt&&!e.tm&&live(e),lgv=e=>e.lg??=[0,0,0,0],vor=e=>e.vor??=[0,0,0,0],lagerCap=b=>500*lv(b),bestand=e=>{let n=0;for(const b of S.e)if(!b.tm&&b.b&&b.lg&&!b.x_)n+=b.lg[e];return n};
+const nimmtAn=(h,u)=>u.ez&&u.load>0?B[h.k].erz===u.ez&&h.pr>=1&&lgv(h)[u.ez]<lagerCap(h)-.5:h.k==='aufbereitung',lagerDa=e=>S.e.some(b=>mein(b)&&b.b&&B[b.k].erz===e&&b.pr>=1&&lgv(b)[e]<lagerCap(b)-.5);
+function erzlager(u){const a=I.get(u.abl);if(live(a)&&a.b&&nimmtAn(a,u))return a;let h=null,bd=1e9;for(const b of S.e)if(mein(b)&&b.b&&nimmtAn(b,u)){const s=hypot(b.x-u.x,b.y-u.y);if(s<bd){bd=s;h=b}}return h}
+function erzWarnung(u){if(!S.welt||u.tm||!u.ez||S.t-(S.ew||-99)<25)return;S.ew=S.t;const n=EN[u.ez],v=S.e.some(b=>mein(b)&&b.b&&B[b.k].erz===u.ez&&b.pr>=1);funk(v?n+'lager ist voll. Bau es aus oder bau ein zweites':'Ein Förderer hat '+n+' geladen. Baue ein '+n+'lager',1)}
+const erzRein=(h,e,g)=>{const l=lgv(h);l[e]=min(lagerCap(h),l[e]+g*[0,.25,.25,.15][e]);(S.erz??=[])[e]=1;h.wk=S.t};
+// Beute und zurückgegebenes Erz liegt in der Kommandozentrale, dort holen es die Verteiler auch
+function insHq(a){const h=S.e.find(b=>mein(b)&&b.k==='zentrale')||S.e.find(b=>mein(b)&&b.k==='posten');if(h)a.forEach((v,i)=>{if(i&&v)lgv(h)[i]+=v})}
+const erzZurueck=b=>{if(S.welt)insHq([0,1,2,3].map(i=>(b.lg?.[i]||0)+(b.vor?.[i]||0)))};
+/* Bedarf: was dieses Gebäude gerade braucht. mat: Ist das Material da, wird es verbraucht und die Arbeit beginnt */
+const nimm=(b,n)=>{const v=vor(b);if(![1,2,3].every(i=>v[i]>=n[i]-.01))return false;for(const i of[1,2,3])v[i]=max(0,v[i]-n[i]);return true};
+function mat(b,o,flag,preis_){if(!S.welt||b.tm||o[flag])return true;const n=erzK(preis_);if(n[1]+n[2]+n[3]>0&&!nimm(b,n))return false;o[flag]=1;return true}
+function bedarf(b){const n=[0,0,0,0],p=o=>erzK(o).forEach((v,i)=>n[i]+=v);if(b.pr<1){if(!b.bok)p(B[b.k]);return n}if(b.up!=null&&!b.uok)p(stufenPreis(b.k,lv(b)+1));const q=b.q[0];if(q&&!q.ok)p(U[q.k]);if(b.k==='silo'&&!b.gel&&(S.tm[0].atom||0)<1)n[3]+=80;if(b.wu)n[1]+=UEBK;return n}
+const unterwegs=(id,e,ohne)=>{let n=0;for(const u of S.e)if(u.k==='verteiler'&&u!==ohne&&u.v&&u.v.z===id&&u.v.e===e&&!u.x_)n+=u.v.n;return n};
+function fehlt(b,e,ohne){let n=bedarf(b)[e];if(e===3&&b.k==='akw'&&b.pr>=1&&!b.zu)n+=AKWT;n-=vor(b)[e]+unterwegs(b.id,e,ohne);return e===3&&b.k==='akw'&&b.up==null&&n<20?0:n}
+const platteK=k=>clamp(round(U[k].c*.04/5)*5,20,120),kannPlatte=u=>u.u&&!U[u.k].inf&&u.k!=='orbit';
+/* ---- Verteiler. u.v = {e Erz, n Menge, z Ziel, q Quelle, ph 0 holen, 1 bringen, 2 zurück ins Lager} ---- */
+const quelle=(e,x,y)=>{let q=null,bd=1e9;for(const b of S.e)if(mein(b)&&b.b&&b.lg&&b.lg[e]>=1){const s=hypot(b.x-x,b.y-y);if(s<bd){bd=s;q=b}}return q};
+function auftrag(u,nur){
+ let b=null,bs=1e12;const cap=100+25*((u.gu||1)-1),Q={};
+ const pruef=(z,e,n,eil)=>{if(n<1)return;let s=hypot(z.x-u.x,z.y-u.y);if(!nur){const q=Q[e]===undefined?Q[e]=quelle(e,u.x,u.y):Q[e];if(!q||q===z)return;s=hypot(q.x-u.x,q.y-u.y)+hypot(z.x-q.x,z.y-q.y)}if(eil)s-=1e5;if(s<bs){bs=s;b={e,n:min(cap,Math.ceil(n)),z:z.id,q:nur?0:Q[e].id,ph:nur?1:0}}};
+ for(const z of S.e){if(!mein(z))continue;if(z.b){for(const e of[1,2,3])if(!nur||nur===e)pruef(z,e,fehlt(z,e,u),z.wu&&e===1)}else if(z.wu>0&&(!nur||nur===2))pruef(z,2,z.wu-unterwegs(z.id,2,u),1)}
+ return b}
+function fahreZu(u,z){
+ if(z.u){if(edist(u.x,u.y,z)<26){u.mv=0;return true}chase(u,z);return false}
+ const s=edist(u.x,u.y,z);if(s<30||!u.mv&&s<75){u.mv=0;return true}if(!u.mv&&u.wt<=0){goTo(u,z.x,z.y+z.h*T/2+18);u.wt=.7}return false}
+function verteiler(u,d){
+ u.wt=max(0,(u.wt||0)-H);
+ if(u.ord==='move'){if(!u.mv){u.ord='idle';halt(u);u.pz=S.t+4}move(u,d);if(u.mv)u.ta=u.a;return}
+ u.ord='idle';if(S.t<(u.pz||0))return;let v=u.v;
+ if(!v){if((u.id+round(S.t/H))%12===0){v=u.v=u.load>0?auftrag(u,u.ez)||{e:u.ez,n:u.load,z:0,ph:2}:auftrag(u);if(v){u.mv=0;u.wt=0}else if(!u.mv){const l=S.e.filter(b=>mein(b)&&b.b&&B[b.k].erz&&b.pr>=1).sort((a,b)=>hypot(a.x-u.x,a.y-u.y)-hypot(b.x-u.x,b.y-u.y))[0];if(l&&edist(u.x,u.y,l)>T*3)goTo(u,l.x+(u.id%3-1)*T,l.y+l.h*T/2+T)}}}
+ else if(v.ph===0){const q=I.get(v.q),z=I.get(v.z);if(!mein(q||{tm:1})||!q.lg||q.lg[v.e]<1||!mein(z||{tm:1})){u.v=null;u.mv=0}
+  else if(fahreZu(u,q)){const w=z.b?fehlt(z,v.e,u):z.wu,g=min(v.n,floor(q.lg[v.e]),Math.ceil(max(0,w)));if(g<1)u.v=null;else{q.lg[v.e]-=g;u.load=g;u.ez=v.e;v.n=g;v.ph=1;u.wt=0;if(near(u.x,u.y)){rauch(u.x,u.y-8,.8,8,2);ton('klick')}}}}
+ else if(v.ph===1){const z=I.get(v.z);if(!mein(z||{tm:1})||z.u&&!(z.wu>0)){u.v=null;u.mv=0}else if(fahreZu(u,z))liefern(u,z)}
+ else{let h=I.get(v.z);if(!mein(h||{tm:1})||!h.b||B[h.k].erz===v.e&&lgv(h)[v.e]>=lagerCap(h)-.5){h=null;let bd=1e9;for(const b of S.e)if(mein(b)&&b.b&&(B[b.k].erz===v.e&&b.pr>=1&&lgv(b)[v.e]<lagerCap(b)-.5||b.k==='zentrale')){const s=hypot(b.x-u.x,b.y-u.y)+(b.k==='zentrale'?T*6:0);if(s<bd){bd=s;h=b}}v.z=h?h.id:0;u.mv=0}
+  if(h&&fahreZu(u,h)){lgv(h)[v.e]+=u.load;u.load=0;u.ez=0;u.v=null}}
+ move(u,d);if(u.mv)u.ta=u.a}
+function liefern(u,z){
+ const e=u.ez,g=u.load;u.load=0;u.ez=0;u.v=null;u.wt=0;if(near(z.x,z.y)){fx.push({k:'ring',x:z.x,y:z.y,l:.6,m:.6,r:z.b?z.w*T*.55:30,c:EF[e]});rauch(u.x,u.y-8,.8,8,2);ton('bau',z.x,z.y,.6)}
+ if(z.b){vor(z)[e]+=g;return}z.wu=max(0,z.wu-g);if(z.wu<=0&&!z.pl){z.pl=1;const o=z.mhp;z.mhp=round(o*1.4);z.hp+=z.mhp-o;S.plat=1;funk(name(z)+' hat jetzt Panzerplatten, 40 % mehr Leben');ton('schweiss',z.x,z.y);if(near(z.x,z.y))funken(z.x,z.y-hoch(z),14,8)}}
+/* ---- Wirkung ---- */
+const ueber=b=>b.ko>S.t;
+function erzTick(b){
+ if(b.wu&&!ueber(b)&&nimm(b,[0,UEBK,0,0])){b.wu=0;b.ko=S.t+UEBT;S.uebt=1;powers();funk(B[b.k].n+' ist überladen und '+(UEB[b.k]||'baut doppelt so schnell'));ton('fertig');if(near(b.x,b.y))funken(b.x,b.y-10,26,10)}
+ if(b.k==='akw'){const v=vor(b),o=v[3];if(o>0){v[3]=max(0,o-H*.1);if(!v[3]){powers();funk('Atomkraftwerk steht still, es fehlt Uran',1);ton('alarm')}}}}
+function wunsch(e){
+ if(e.b){if(e.pr<1){funk(bedarf(e).some(v=>v)?'Der Verteiler bringt das Material von selbst':'Das Gebäude ist noch im Bau');return 0}if(e.k==='akw'&&e.up==null){funk('Das Atomkraftwerk bekommt Uran von selbst, solange welches im Lager liegt');return 0}
+  if(!UEB[e.k]&&e.up==null){funk(B[e.k].n+' lässt sich nicht überladen');return 0}if(e.wu){e.wu=0;funk('Überladen abbestellt');return 1}if(ueber(e)){funk(B[e.k].n+' ist schon überladen');return 0}e.wu=1;funk('Kobalt bestellt: '+B[e.k].n+hinweis(1,UEBK));return 1}
+ if(!kannPlatte(e)){funk('Panzerplatten gibt es nur für Fahrzeuge und Flieger');return 0}if(e.pl){funk(name(e)+' hat schon Panzerplatten');return 0}if(e.wu){funk('Panzerplatten sind schon unterwegs');return 0}e.wu=platteK(e.k);funk('Panzerplatten bestellt: '+name(e)+hinweis(2,e.wu));return 1}
+const hinweis=(e,n)=>!count(0,'verteiler')?'. Du hast keinen Verteiler, bau einen im Panzerwerk':bestand(e)<n?'. Es fehlt '+EN[e]+', im Lager sind '+floor(bestand(e)):'';
+// Volle Uran-Förderer ziehen Feinde aus dem nächsten Lager an
+function uranJagd(){
+ if(S.t<(S.uj||0))return;const u=S.e.find(e=>e.k==='abbau'&&!e.tm&&!e.x_&&e.ez===3&&e.load>CAP*.5);if(!u)return;let b=-1,bd=1e9;S.lag.forEach((c,i)=>{if(c.tot)return;const s=hypot(mid(c.x)-u.x,mid(c.y)-u.y);if(s<LAGER[c.z].weit*T*1.2&&s<bd){bd=s;b=i}});if(b<0){S.uj=S.t+20;return}
+ const g=S.e.filter(e=>e.la===b&&e.u&&!e.x_&&armed(e)&&e.ord==='idle'&&!e.tg&&!e.zug).slice(0,2+floor(rnd()*2));S.uj=S.t+(g.length?110:25)/GRAD[S.grad].inc;if(!g.length)return;for(const e of g)e.zug=1;order(g,'amove',u.x,u.y);funk('Feinde haben deinen Uran-Förderer entdeckt',1);ton('alarm');S.al=S.t;S.alp=[u.x,u.y]}
+/* ---- Anzeige ---- */
+const bIx=b=>B[b.k].erz?b.lg?(b.lg[B[b.k].erz]<1?0:clamp(Math.ceil(4*b.lg[B[b.k].erz]/lagerCap(b)),1,4)):b.id?0:4:lv(b)-1;
+function wartet(b){const n=bedarf(b),v=vor(b),a=[];if(b.wu)n[1]-=UEBK;for(const e of[1,2,3])if(n[e]-v[e]>.5)a.push([e,Math.ceil(n[e]-v[e])]);return a}
+function erzInfo(e){
+ if(e.k==='verteiler'){const z=e.v&&I.get(e.v.z),w=z?(z.b?B[z.k].n:name(z)):'';return'. '+(e.v?e.v.ph===0?'Holt '+e.v.n+' '+EN[e.v.e]+' für: '+w:e.v.ph===1?'Bringt '+e.load+' '+EN[e.ez]+' zu: '+w:'Bringt '+e.load+' '+EN[e.ez]+' zurück ins Lager':'Tippe ein Gebäude zum Überladen an oder ein Fahrzeug für Panzerplatten')}
+ if(e.u)return e.pl?'. Mit Panzerplatten':e.wu>0?'. Panzerplatten bestellt'+hinweis(2,e.wu):'';let s='';const l=e.lg;
+ if(B[e.k].erz&&e.pr>=1)s+='. Bestand: '+floor(lgv(e)[B[e.k].erz])+' von '+lagerCap(e);else if(l&&l[1]+l[2]+l[3]>=1)s+='. Hier liegen: '+[1,2,3].filter(i=>l[i]>=1).map(i=>floor(l[i])+' '+EN[i]).join(', ');
+ if(e.k==='akw'&&e.pr>=1){const v=vor(e)[3];s+='. Uran '+Math.ceil(v)+' von '+AKWT+(v>0?', reicht noch '+uhr(v/.1):', steht still')+(e.zu?'. Zufuhr gestoppt':'')}
+ const w=wartet(e);if(w.length)s+='. Wartet auf '+w.map(([i,n])=>n+' '+EN[i]).join(' und ')+(count(0,'verteiler')?w.some(([i,n])=>bestand(i)<n)?' (im Lager: '+w.map(([i])=>floor(bestand(i))+' '+EK[i]).join(', ')+')':'':', du hast keinen Verteiler');
+ if(ueber(e))s+='. Überladen, noch '+uhr(e.ko-S.t);else if(e.wu)s+='. Kobalt zum Überladen bestellt'+hinweis(1,UEBK);return s}
+function erzKnoepfe(L,b,us){
+ if(!S.welt)return;if(b&&!b.tm&&b.pr>=1&&(UEB[b.k]||b.up!=null))L.push(['ueb',ueber(b)?'Überladen':b.wu?'Kobalt abbestellen':'Überladen ('+UEBK+' Co)',ueber(b)||b.wu?'an':'kob',ueber(b)]);
+ if(b&&!b.tm&&b.k==='akw'&&b.pr>=1)L.push(['zuf',b.zu?'Uran wieder liefern':'Uran-Zufuhr stoppen',b.zu?'an':'']);
+ const f=us.filter(u=>kannPlatte(u)&&!u.pl&&!u.wu);if(f.length)L.push(['plat','Panzerplatten ('+f.reduce((n,u)=>n+platteK(u.k),0)+' Ti)','tit'])}
+Object.assign(CMD,{ueb(){const b=mySel()[0];if(b?.b&&wunsch(b))ton('befehl');cmds()},zuf(){const b=mySel()[0];if(b){b.zu=b.zu?0:1;funk(b.zu?'Das Atomkraftwerk bekommt kein Uran mehr':'Das Atomkraftwerk bekommt wieder Uran');ton('befehl')}cmds()},
+ plat(){const f=myU().filter(u=>kannPlatte(u)&&!u.pl&&!u.wu);let n=0;for(const u of f){u.wu=platteK(u.k);n+=u.wu}if(f.length){funk((f.length>1?f.length+' Fahrzeuge bekommen':'Ein Fahrzeug bekommt')+' Panzerplatten'+hinweis(2,n));ton('befehl')}cmds()}});
+Object.assign(IC,{ueb:'M13 2L5 14h6l-1 8 9-12h-6z',plat:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v8M8 12h8',zuf:'M12 4v10M8 10l4 4 4-4M5 19h14'});
+function erzZeichen(g,e,x,y,t){
+ const q=clamp(1/cam.z,.6,1.6),raute=(X,Y,c,s,al)=>{const r=11*q;g.globalAlpha=al;for(const[f,k]of[['#0b0d0e',r+2.2*q],[c,r]]){g.fillStyle=f;g.beginPath();g.moveTo(X,Y-k);g.lineTo(X+k,Y);g.lineTo(X,Y+k);g.lineTo(X-k,Y);g.fill()}g.fillStyle='#14100c';g.font='700 '+11.5*q+'px "Saira Semi Condensed",Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(s,X,Y+q*.6);g.textBaseline='alphabetic';g.globalAlpha=1};
+ if(e.b){const w=wartet(e),L=w.map(a=>a[0]);if(e.wu)L.push(1);if(e.k==='akw'&&e.pr>=1&&vor(e)[3]<=0&&!L.includes(3))L.push(3);L.forEach((i,k)=>raute(x+(k-(L.length-1)/2)*26*q,y-e.h*T/2-10*q,EF[i],EK[i],.72+.28*sin(t*4)));
+  if(ueber(e)){const h=e.h*T/2+4,b=e.w*T/2+4,p=(e.ko-S.t)/UEBT;g.strokeStyle=EF[1];g.lineWidth=2.2*q;g.globalAlpha=.6+.3*sin(t*9);const l=11;g.beginPath();for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.moveTo(x+a*b,y+c*(h-l));g.lineTo(x+a*b,y+c*h);g.lineTo(x+a*(b-l),y+c*h)}g.stroke();g.globalAlpha=1;re(g,'#0b0d0e',x-b,y-h-6*q,b*2,4.4*q);re(g,EF[1],x-b+1,y-h-5*q,(b*2-2)*p,2.4*q);if(!pause&&rnd()<.05)funken(x+(rnd()-.5)*e.w*T*.7,y+(rnd()-.5)*e.h*T*.6,8,1)}}
+ else{const r=U[e.k].r;if(e.pl){const X=x-r-3,Y=y-r;for(const[c,k]of[['#0b0d0e',1.5],['#c3cbcb',0]]){g.fillStyle=c;g.beginPath();g.moveTo(X-4-k,Y-4-k);g.lineTo(X+4+k,Y-4-k);g.lineTo(X+4+k,Y+1+k*.5);g.lineTo(X,Y+5.5+k*1.4);g.lineTo(X-4-k,Y+1+k*.5);g.fill()}}else if(e.wu>0)raute(x,y-r-15*q,EF[2],EK[2],.72+.28*sin(t*4))}}
+// Alte Spielstände: Vorräte in die Kommandozentrale, laufende Arbeiten gelten als bezahlt
+function erzAlt(){if(!S.welt||S.lg1)return;S.lg1=1;const t=S.tm[0];insHq([0,0,t.ti||0,t.ur||0]);for(const b of S.e)if(b.b&&!b.tm){if(b.up!=null)b.uok=1;if(b.pr<1)b.bok=1;if(b.q?.[0]?.p>0)b.q[0].ok=1;if(b.k==='silo'&&t.atom>0)b.gel=1}}
+
 /* ---------- Schleife ---------- */
 let lz=0,acc=0,ut=0,kt=0;
 function bild(n){
@@ -1860,7 +1965,7 @@ for(let k=0;k<4;k++)$('r'+k).onclick=()=>{reiter(k);ui()};$('karten').addEventLi
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S&&!S.over&&!S.mp&&$('titel').hidden?{g:packen()}:{});
 const boot=async d=>{groesse();requestAnimationFrame(bild);titel();if(d?.g&&await bereit(d.g.map)){auf(d.g);an();menue()}else{const c=new URLSearchParams(location.search).get('raum');if(c){history.replaceState(null,'',location.pathname);netzAuf(c.toUpperCase().slice(0,4));if(nname)beitreten(c)}}};
 if(hot?.ready)hot.ready(boot);else boot(hot?.data??{});
-window.trockenmeer={K,kontoErgebnis,sichern,toete:b=>{for(const e of[...S.e])if(e.k==='zentrale'&&e.tm!==b)kill(e,null)},R,VT,alsTeam,voll,erstellen,beitreten,hostStart,tap,addB,occ:()=>occ,landeplatz,absetzen,einsteigen,BM,bauBild,BAUK,rang,FN,FARBE,BUNT,ui,zielWahl,ai,hqWeg,reiter,artikel,I:()=>I,sel_:()=>sel,lagerListe,erlaubt,gegnerPlaetze,MAPS,makeMap,block:()=>block,smax:()=>smax,neuWelt,weltGen,weltAi,LAGER,weltPos,get N(){return N},stk,mode:()=>mode,CMD,salt:()=>salt,erz:()=>erz,felder:()=>FL,klang:()=>({AC,kb,kv,akt,schl,KL}),ton,herde:()=>herde,fx:()=>fx,atom,orbit,orbNeu,pilzLaden,rand:()=>({rm,aussen,pad:pad.an}),atomklang:()=>({ka,kav,atq,glut,dumpf,daempf}),IM,sperre,gutPlatz,platz,get S(){return S},step,neu,order,train,place,aiNew,cam,findPath,draw,sel:v=>{sel=v;cmds()},free,BASE,mid,auf,packen,sperr,bereit,gelaende,boom,einsteigen,aus,ausbau,addU,sight,vis:()=>vis};
+window.trockenmeer={toeteE:e=>kill(e,null),weltNah,lgv,vor,bestand,bedarf,fehlt,wunsch,wartet,uranJagd,K,kontoErgebnis,sichern,toete:b=>{for(const e of[...S.e])if(e.k==='zentrale'&&e.tm!==b)kill(e,null)},R,VT,alsTeam,voll,erstellen,beitreten,hostStart,tap,addB,occ:()=>occ,landeplatz,absetzen,einsteigen,BM,bauBild,BAUK,rang,FN,FARBE,BUNT,ui,zielWahl,ai,hqWeg,reiter,artikel,I:()=>I,sel_:()=>sel,lagerListe,erlaubt,gegnerPlaetze,MAPS,makeMap,block:()=>block,smax:()=>smax,neuWelt,weltGen,weltAi,LAGER,weltPos,get N(){return N},stk,mode:()=>mode,CMD,salt:()=>salt,erz:()=>erz,felder:()=>FL,klang:()=>({AC,kb,kv,akt,schl,KL}),ton,herde:()=>herde,fx:()=>fx,atom,orbit,orbNeu,pilzLaden,rand:()=>({rm,aussen,pad:pad.an}),atomklang:()=>({ka,kav,atq,glut,dumpf,daempf}),IM,sperre,gutPlatz,platz,get S(){return S},step,neu,order,train,place,aiNew,cam,findPath,draw,sel:v=>{sel=v;cmds()},free,BASE,mid,auf,packen,sperr,bereit,gelaende,boom,einsteigen,aus,ausbau,addU,sight,vis:()=>vis};
 }
 </script>
 </body>
