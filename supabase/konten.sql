@@ -65,3 +65,23 @@ declare i uuid:=public.sc_wer(p_token); r jsonb; begin if i is null then return 
  delete from public.sc_konten where id=i; return jsonb_build_object('ok',true); end $$;
 revoke execute on function public.sc_wer(text),public.sc_profil(uuid),public.sc_sitzung(uuid),public.sc_registrieren(text,text),public.sc_anmelden(text,text),public.sc_ich(text),public.sc_abmelden(text),public.sc_ergebnis(text,boolean,boolean,int,int,int),public.sc_sichern(text,text,jsonb,bigint),public.sc_laden(text,text),public.sc_rangliste(),public.sc_loeschen(text,text) from public,anon,authenticated;
 grant execute on function public.sc_registrieren(text,text),public.sc_anmelden(text,text),public.sc_ich(text),public.sc_abmelden(text),public.sc_ergebnis(text,boolean,boolean,int,int,int),public.sc_sichern(text,text,jsonb,bigint),public.sc_laden(text,text),public.sc_rangliste(),public.sc_loeschen(text,text) to anon;
+
+-- Abzeichen und Bestenliste
+alter table public.sc_konten add column if not exists werte jsonb not null default '{}'::jsonb;
+create or replace function public.sc_bestenliste(p_art text) returns jsonb language sql stable security definer set search_path to '' as $$
+ select coalesce(jsonb_agg(jsonb_build_object('name',name,'wert',wert) order by wert desc,name),'[]'::jsonb) from (
+  select name,case p_art when 'siege' then siege when 'mp_siege' then mp_siege when 'kills' then kills when 'welle' then coalesce((werte->>'welle')::bigint,0) when 'abz' then coalesce((werte->>'abz')::bigint,0) else 0 end as wert
+  from public.sc_konten order by 2 desc,1 limit 20) t where wert>0 $$;
+create or replace function public.sc_werte(p_token text,p_plus jsonb) returns jsonb language plpgsql security definer set search_path to '' as $$
+declare i uuid:=public.sc_wer(p_token); w jsonb; k text; n numeric; a numeric; begin
+ if i is null then return jsonb_build_object('fehler','sitzung'); end if;
+ select werte into w from public.sc_konten where id=i for update;
+ if jsonb_typeof(p_plus)='object' then
+  foreach k in array array['roll','panzer','gebaeude','schiffe','flieger','sw','fang','elite','lager','huegel','siege','koop','mauer','karten','welle','abz'] loop
+   if jsonb_typeof(p_plus->k)='number' then
+    n:=least(greatest(floor((p_plus->>k)::numeric),0),5000); a:=coalesce((w->>k)::numeric,0);
+    w:=jsonb_set(w,array[k],to_jsonb(case when k in('welle','abz') then greatest(a,least(n,999)) else least(a+n,10000000) end));
+   end if; end loop;
+  update public.sc_konten set werte=w where id=i; end if;
+ return jsonb_build_object('werte',w); end $$;
+grant execute on function public.sc_bestenliste(text),public.sc_werte(text,jsonb) to anon;
