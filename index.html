@@ -2392,7 +2392,7 @@ const F_={L:null,z:null,puls:0,wo:'',lage:'',ein:performance.now(),weg:new Set()
 const soz=()=>!!(K.token&&K.p&&K.p.credits!=null),FF={unbekannt:'Diesen Namen gibt es nicht.',selbst:'Das bist du selbst.',schon:'Ihr seid schon befreundet.',wartet:'Deine Anfrage wartet noch auf eine Antwort.',voll:'Zu viele offene Anfragen.',sitzung:'Du wurdest abgemeldet. Melde dich neu an.'};
 const fstat=s=>{$('fstat').textContent=s||''};
 const srv=(f,d={})=>rpc(f,{p_token:K.token,...d}).then(r=>{if(r?.fehler==='sitzung'){kontoWeg();sozKnoepfe()}return r});
-function sozKnoepfe(){const a=soz();$('fstart').hidden=$('sstart').hidden=!(a||K.an&&!K.p&&K.soz);if(a){$('scr').textContent=K.p.credits.toLocaleString('de-DE')}else $('scr').textContent='';$('szahl').hidden=!a;$('gesch').hidden=!a||!K.p.geschenk}
+function sozKnoepfe(){const a=soz();$('fstart').hidden=$('sstart').hidden=!(a||!K.p&&K.soz);if(a){$('scr').textContent=K.p.credits.toLocaleString('de-DE')}else $('scr').textContent='';$('szahl').hidden=!a;$('gesch').hidden=!a||!K.p.geschenk}
 function freundeAuf(){if(!soz()){kontoAuf();return}$('freunde').hidden=false;fstat('');F_.offen='';freundeMal();freundeLad()}
 async function freundeLad(){try{const r=await srv('sc_freunde_liste');if(r?.freunde){F_.L=r;if(!$('freunde').hidden)freundeMal();raumFreunde()}}catch{fstat('Keine Verbindung zum Server.')}}
 const ord={on:0,weg:1,off:2};
