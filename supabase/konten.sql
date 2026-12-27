@@ -77,11 +77,30 @@ declare i uuid:=public.sc_wer(p_token); w jsonb; k text; n numeric; a numeric; b
  if i is null then return jsonb_build_object('fehler','sitzung'); end if;
  select werte into w from public.sc_konten where id=i for update;
  if jsonb_typeof(p_plus)='object' then
-  foreach k in array array['roll','panzer','gebaeude','schiffe','flieger','sw','fang','elite','lager','huegel','siege','koop','mauer','karten','welle','abz'] loop
+  foreach k in array array['roll','panzer','gebaeude','schiffe','flieger','sw','fang','elite','lager','huegel','siege','koop','mauer','karten','welle','abz','ausb','kamp'] loop
    if jsonb_typeof(p_plus->k)='number' then
     n:=least(greatest(floor((p_plus->>k)::numeric),0),5000); a:=coalesce((w->>k)::numeric,0);
-    w:=jsonb_set(w,array[k],to_jsonb(case when k in('welle','abz') then greatest(a,least(n,999)) else least(a+n,10000000) end));
+    w:=jsonb_set(w,array[k],to_jsonb(case when k='ausb' then greatest(a,least(n,1)) when k='kamp' then greatest(a,least(n,27)) when k in('welle','abz') then greatest(a,least(n,999)) else least(a+n,10000000) end));
    end if; end loop;
   update public.sc_konten set werte=w where id=i; end if;
  return jsonb_build_object('werte',w); end $$;
 grant execute on function public.sc_bestenliste(text),public.sc_werte(text,jsonb) to anon;
+
+-- Siege nach Gegnerstärke: werte.sg0 bis sg3 (Rekrut, Veteran, General, Marschall)
+create function public.sc_ergebnis2(p_token text,p_mp boolean,p_sieg boolean,p_kills int,p_lithium int,p_zeit int,p_grad int) returns jsonb language plpgsql security definer set search_path to '' as $$
+declare i uuid:=public.sc_wer(p_token); k text:='sg'||p_grad; begin
+ if i is null then return jsonb_build_object('fehler','sitzung'); end if;
+ if p_sieg and not coalesce(p_mp,false) and p_grad between 0 and 3 then
+  update public.sc_konten set werte=jsonb_set(werte,array[k],to_jsonb(coalesce((werte->>k)::numeric,0)+1)) where id=i and (letztes is null or letztes<now()-interval '45 seconds');
+ end if;
+ return public.sc_ergebnis(p_token,p_mp,p_sieg,p_kills,p_lithium,p_zeit); end $$;
+create or replace function public.sc_bestenliste(p_art text) returns jsonb language sql stable security definer set search_path to '' as $$
+ select coalesce(jsonb_agg(jsonb_build_object('name',name,'wert',wert) order by wert desc,name),'[]'::jsonb) from (
+  select name,case when p_art='siege' then siege when p_art='mp_siege' then mp_siege when p_art='kills' then kills when p_art in('welle','abz','sg0','sg1','sg2','sg3') then coalesce((werte->>p_art)::bigint,0) else 0 end as wert
+  from public.sc_konten order by 2 desc,1 limit 20) t where wert>0 $$;
+create or replace function public.sc_profil(p_id uuid) returns jsonb language sql stable security definer set search_path to '' as $$
+ select jsonb_build_object('name',k.name,'spiele',k.spiele,'siege',k.siege,'mp_spiele',k.mp_spiele,'mp_siege',k.mp_siege,'kills',k.kills,'lithium',k.lithium,'zeit',k.zeit,
+ 'sg',jsonb_build_array(coalesce(k.werte->'sg0','0'),coalesce(k.werte->'sg1','0'),coalesce(k.werte->'sg2','0'),coalesce(k.werte->'sg3','0')),
+ 'staende',coalesce((select jsonb_object_agg(s.art,s.stand) from public.sc_staende s where s.konto=k.id and s.daten is not null),'{}'::jsonb)) from public.sc_konten k where k.id=p_id $$;
+revoke execute on function public.sc_ergebnis2(text,boolean,boolean,int,int,int,int) from public,authenticated;
+grant execute on function public.sc_ergebnis2(text,boolean,boolean,int,int,int,int) to anon;
