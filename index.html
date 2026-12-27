@@ -2090,7 +2090,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!pause&
 const pad=(()=>{
  const Z=$('zeiger');let x=0,y=0,ruh=0,alt=[],nul=null,ki=-1,halt=0,start=null,idx=-1,rep=0;const P={an:false,weg,tick};
  function weg(){if(!P.an)return;P.an=false;Z.hidden=true;start=null;kasten=null;karten.forEach(k=>k.b.classList.remove('pad'))}
- const oben=()=>['lade','konto','ruhm','editor','dlg','netz','welt','lage','titel'].map($).find(e=>!e.hidden)||null;
+ const oben=()=>['lade','shop','freunde','konto','ruhm','editor','dlg','netz','welt','lage','titel'].map($).find(e=>!e.hidden)||null;
  const zeig=()=>document.elementFromPoint(clamp(x,1,vw-2),clamp(y,1,vh-2));
  const ptr=(el,t)=>el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:77,pointerType:'touch',button:0,buttons:1,isPrimary:true}));
  function karte(d){const n=karten.length;if(!n)return;ki=ki<0?0:(ki+d+n)%n;karten.forEach((k,i)=>k.b.classList.toggle('pad',i===ki));karten[ki].b.scrollIntoView({block:'nearest',inline:'center'})}
@@ -2104,8 +2104,8 @@ const pad=(()=>{
   const v=min(vw,1100)*.95*dt,O=oben();x+=ax*v;y+=ay*v;let ex=0,ey=0;if(x<0||x>vw)ex=x<0?-1:1;if(y<0||y>vh)ey=y<0?-1:1;x=clamp(x,0,vw);y=clamp(y,0,vh);Z.hidden=ruh>9;Z.style.transform=`translate(${x}px,${y}px)`;
   if(O){ // Menüs: Zeiger, Kreuz klickt, Kreis geht zurück
    if(ry){const s=O.id==='dlg'?$('dlgi'):O;s.scrollTop+=ry*dt*900}
-   if(neu_(0)){const e=zeig();if(e?.id==='lk'||e?.id==='wk'||e?.id==='ek'){ptr(e,'pointerdown');start=e}else e?.closest('button,summary')?.click()}else if(b[0]&&start&&(ax||ay))ptr(start,'pointermove');if(los(0)&&start){ptr(start,'pointerup');start=null}
-   if(neu_(1)){if(O.id==='lage')$('lzur').click();else if(O.id==='netz')$('nzur').click();else if(O.id==='konto')$('kzur').click();else if(O.id==='ruhm')$('ruzur').click();else if(O.id==='editor')$('ezur').click();else if(O.id==='welt')$('wzur').click();else if(O.id==='dlg'&&$('mw'))$('mw').click();else if(O.id==='dlg'&&$('rn'))$('rn').click()}
+   if(neu_(0)){const e=zeig();if(e?.id==='lk'||e?.id==='wk'||e?.id==='ek'){ptr(e,'pointerdown');start=e}else if(e?.matches('input'))e.focus();else e?.closest('button,summary')?.click()}else if(b[0]&&start&&(ax||ay))ptr(start,'pointermove');if(los(0)&&start){ptr(start,'pointerup');start=null}
+   if(neu_(1)){const zu={shop:'szur',freunde:'fzur'}[O.id];if(zu&&$(zu))$(zu).click();else if(O.id==='lage')$('lzur').click();else if(O.id==='netz')$('nzur').click();else if(O.id==='konto')$('kzur').click();else if(O.id==='ruhm')$('ruzur').click();else if(O.id==='editor')$('ezur').click();else if(O.id==='welt')$('wzur').click();else if(O.id==='dlg'&&$('mw'))$('mw').click();else if(O.id==='dlg'&&$('rn'))$('rn').click()}
    if(neu_(9)&&O.id==='dlg'&&$('mw'))$('mw').click();alt=b;return}
   if(!S||S.over){alt=b;return}
   const k=dt*1000/cam.z;if(!kasten){cam.x+=(rx+ex*.9)*k;cam.y+=(ry+ey*.9)*k}
@@ -2458,7 +2458,7 @@ function shopAuf(){if(!soz()){kontoAuf();kstat('Melde dich an oder erstelle ein 
 // Vorschaubilder: warten, bis Grundbilder und Skin da sind
 const SBI=new Set();function skBilder(w){for(const c of w.querySelectorAll('canvas[data-k]'))SBI.add(c);skMal()}
 function skMal(){for(const c of SBI){if(!c.isConnected){if(c.dataset.g)SBI.delete(c);c.dataset.g=1;continue}if(!AT||!IM.e0||!IM.n0)continue;const r=c.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+300)continue;const k=c.dataset.k,s=c.dataset.s;if(!skHol(s,skArt(k)))continue;SKV=s;try{symbol(c,k,0,B[k]?B[k].max||5:1)}catch(e){console.warn(k,e)}SKV=null;c.classList.add('da');SBI.delete(c)}}
-setInterval(()=>{if(SBI.size)skMal();if(skNeu){skNeu=0;BAUK.clear();if(S&&$('titel').hidden&&karten.length){const x=$('karten').scrollLeft;reiter(tab);$('karten').scrollLeft=x;ui()}}},250);
+setInterval(()=>{if(SBI.size)skMal();if(skNeu){skNeu=0;BAUK.clear();if(S&&$('titel').hidden&&karten.length){const x=$('karten').scrollLeft,p=karten.findIndex(k=>k.b.classList.contains('pad'));reiter(tab);karten[p]?.b.classList.add('pad');$('karten').scrollLeft=x;ui()}}},250);
 async function kaufe(id,b,p){if(SW_.frag!==id){SW_.frag=id;for(const x of document.querySelectorAll('#shop .frag')){x.classList.remove('frag');x.textContent=x.dataset.t}b.dataset.t=b.textContent;b.classList.add('frag');b.textContent='Kaufen? '+cr(p);return}
  SW_.frag='';const r=await srv('sc_kaufen',{p_id:id});if(r.fehler){sstat(r.fehler==='arm'?'Dafür reichen deine Credits nicht.':'Das hast du schon.');shopMal();return}K.p=r.profil;sstat('Gekauft.');ton('klick');
  const t=id.split('.');if(t[0]==='s')await trage({...K.p.skins,[t[2]]:t[1]});else if(t[0]==='set'){const o={...K.p.skins};for(const k in SHOP.p)o[k]=t[1];await trage(o)}else await trageD(t[0],id);kontoMal();shopMal()}
